@@ -3,13 +3,6 @@ export interface SiteConfig {
   tagline: string;
   description: string;
   url: string;
-  eventDetails: {
-    name: string;
-    city: string;
-    attendees: string;
-    budget: string;
-    duration: string;
-  };
   navItems: Array<{
     key: string;
     href: string;
@@ -18,23 +11,16 @@ export interface SiteConfig {
 }
 
 export const siteConfig: SiteConfig = {
-  name: "EventMind AI",
-  tagline: "Intelligent Event Planning & Decision System",
+  name: "Competition AI Platform",
+  tagline: "High-Performance Full-Stack Competition Starter",
   description:
-    "Converts unstructured event messages in English & Roman Urdu into a valid, explainable, and incrementally updateable five-area event plan.",
+    "A full-stack, accessible application with Next.js App Router, Supabase Auth, English-to-Urdu bilingual support, Text-to-Speech, and Speech-to-Text capabilities.",
   url: "https://hackathon-starter-kappa.vercel.app",
-  eventDetails: {
-    name: "Physical Hackathon Islamabad",
-    city: "Islamabad, Pakistan",
-    attendees: "150 Students (50 Teams) + 10 Staff + 17 Judges",
-    budget: "Rs 650,000",
-    duration: "4.0 Hours",
-  },
   navItems: [
-    { key: "nav.dashboard", href: "/", label: "Dashboard" },
-    { key: "nav.plan", href: "/plan", label: "Event Plan" },
-    { key: "nav.messages", href: "/messages", label: "Messages" },
-    { key: "nav.trace", href: "/trace", label: "AI Trace" },
-    { key: "nav.about", href: "/about", label: "About / Brief" },
+    { key: "nav.home", href: "/#home", label: "Home" },
+    { key: "nav.features", href: "/#features", label: "Features" },
+    { key: "nav.about", href: "/#about", label: "About" },
+    { key: "nav.contact", href: "/#contact", label: "Contact" },
+    { key: "nav.dashboard", href: "/dashboard", label: "Dashboard" },
   ],
 };

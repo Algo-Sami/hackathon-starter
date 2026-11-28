@@ -10,22 +10,20 @@ import {
   type GoogleRecaptchaRef,
 } from "@/components/auth/GoogleRecaptcha";
 import { useTranslation } from "@/components/providers/LanguageProvider";
-import { EventMindRole } from "@/lib/eventmind/types";
 
-const ROLE_OPTIONS: EventMindRole[] = [
-  "Dean",
-  "Venue Manager",
-  "Catering Person",
-  "Finance Person",
-  "Judging Coordinator",
-  "Event Organizer",
+const ROLE_OPTIONS = [
+  "Participant",
+  "Organizer",
+  "Judge",
+  "Admin",
+  "Developer",
 ];
 
 export function RegisterForm() {
   const { t } = useTranslation();
   const [showPassword, setShowPassword] = useState(false);
   const [fullName, setFullName] = useState("");
-  const [role, setRole] = useState<EventMindRole>("Event Organizer");
+  const [role, setRole] = useState("Participant");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -106,7 +104,7 @@ export function RegisterForm() {
 
     setIsSubmitting(true);
     try {
-      localStorage.setItem("eventmind_user_role", role);
+      localStorage.setItem("user_role", role);
     } catch {
       // Ignore quota error
     }
@@ -217,14 +215,14 @@ export function RegisterForm() {
         >
           <span>Select Your Role</span>
           <span className="text-[10px] text-primary font-normal flex items-center gap-1">
-            <ShieldCheck className="w-3 h-3" /> EventMind Access
+            <ShieldCheck className="w-3 h-3" /> Account Role
           </span>
         </label>
         <select
           id="register-role"
           name="role"
           value={role}
-          onChange={(e) => setRole(e.target.value as EventMindRole)}
+          onChange={(e) => setRole(e.target.value)}
           className="w-full text-sm bg-surface border border-border rounded px-3.5 py-2 text-foreground transition-colors focus:bg-background focus:outline-none focus:border-primary cursor-pointer"
         >
           {ROLE_OPTIONS.map((opt) => (

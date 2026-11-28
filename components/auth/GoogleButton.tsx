@@ -4,7 +4,7 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { t } from "@/lib/i18n";
 
-export function GoogleButton({ next = "/" }: { next?: string }) {
+export function GoogleButton({ next = "/dashboard" }: { next?: string }) {
   const [loading, setLoading] = useState(false);
 
   const handleGoogleSignIn = async () => {
@@ -13,7 +13,7 @@ export function GoogleButton({ next = "/" }: { next?: string }) {
       const supabase = createClient();
       const origin = window.location.origin;
       const safeNext =
-        next.startsWith("/") && !next.startsWith("//") ? next : "/";
+        next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
 
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",

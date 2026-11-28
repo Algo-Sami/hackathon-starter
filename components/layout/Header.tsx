@@ -3,16 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  Menu,
-  X,
-  Sparkles,
-  CalendarDays,
-  MessageSquareText,
-  Cpu,
-  Home,
-  MessageSquare,
-} from "lucide-react";
+import { Menu, X, Sparkles, LayoutDashboard } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { useTranslation } from "@/components/providers/LanguageProvider";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
@@ -27,14 +18,8 @@ export function Header({ user }: HeaderProps) {
   const pathname = usePathname();
   const { t, isRTL } = useTranslation();
 
-  const isWorkspace =
-    pathname.startsWith("/dashboard") ||
-    pathname === "/plan" ||
-    pathname === "/messages" ||
-    pathname === "/trace";
-
-  // When on dashboard / workspace, remove landing page header completely
-  if (isWorkspace) {
+  // When on dashboard workspace, use dedicated dashboard navigation
+  if (pathname.startsWith("/dashboard")) {
     return null;
   }
 
@@ -42,16 +27,8 @@ export function Header({ user }: HeaderProps) {
   const publicLinks = [
     { href: "/#home", label: t("nav.home", "Home") },
     { href: "/#features", label: t("nav.features", "Features") },
-    { href: "/#about", label: t("nav.about", "How It Works") },
+    { href: "/#about", label: t("nav.about", "About") },
     { href: "/#contact", label: t("nav.contact", "Contact") },
-  ];
-
-  // Workspace links
-  const workspaceLinks = [
-    { href: "/dashboard", label: "Agent Chat", icon: MessageSquare },
-    { href: "/plan", label: "Five-Area Plan", icon: CalendarDays },
-    { href: "/messages", label: "Messages Audit", icon: MessageSquareText },
-    { href: "/trace", label: "AI Trace", icon: Cpu },
   ];
 
   return (
@@ -72,62 +49,36 @@ export function Header({ user }: HeaderProps) {
                 {siteConfig.name}
               </span>
               <span className="text-[10px] text-muted font-medium tracking-wide uppercase mt-0.5">
-                Islamabad 2026
+                Competition Workspace
               </span>
             </div>
           </Link>
 
           {/* Desktop Nav Links */}
           <nav className="hidden md:flex items-center gap-1 ms-3">
-            {!isWorkspace ? (
-              // Public Landing Page Navigation
-              <>
-                {publicLinks.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className="px-3 py-1.5 text-sm text-muted hover:text-foreground hover:bg-surface/80 rounded transition-colors font-medium"
-                  >
-                    {link.label}
-                  </Link>
-                ))}
-              </>
-            ) : (
-              // Workspace App Navigation
-              <>
-                {workspaceLinks.map((link) => {
-                  const active = pathname === link.href;
-                  const Icon = link.icon;
-                  return (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      className={`px-3 py-1.5 text-sm rounded transition-colors flex items-center gap-1.5 ${
-                        active
-                          ? "text-primary font-semibold bg-primary-light border border-primary-accent/30"
-                          : "text-muted hover:text-foreground hover:bg-surface/80 font-normal"
-                      }`}
-                    >
-                      <Icon className="w-3.5 h-3.5" />
-                      <span>{link.label}</span>
-                    </Link>
-                  );
-                })}
-                <Link
-                  href="/"
-                  className="px-2.5 py-1.5 text-xs text-muted hover:text-foreground rounded flex items-center gap-1 ms-1 transition-colors"
-                >
-                  <Home className="w-3 h-3" />
-                  <span>Public Site</span>
-                </Link>
-              </>
+            {publicLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="px-3 py-1.5 text-sm text-muted hover:text-foreground hover:bg-surface/80 rounded transition-colors font-medium"
+              >
+                {link.label}
+              </Link>
+            ))}
+            {user && (
+              <Link
+                href="/dashboard"
+                className="px-3 py-1.5 text-sm text-primary hover:bg-primary-light/50 rounded transition-colors font-medium flex items-center gap-1.5 ms-2"
+              >
+                <LayoutDashboard className="w-3.5 h-3.5" />
+                <span>Dashboard</span>
+              </Link>
             )}
           </nav>
         </div>
 
         {/* Right: CTA & Auth & Language */}
         <div className="hidden md:flex items-center gap-3">
-          {/* Functional Language Switcher */}
           <LanguageSwitcher />
 
           {/* Logged-in: avatar dropdown | Logged-out: login + sign up */}
@@ -148,7 +99,7 @@ export function Header({ user }: HeaderProps) {
 
               <Link
                 href="/register"
-                className="h-9 px-3.5 inline-flex items-center justify-center text-sm font-medium text-foreground bg-surface hover:bg-border/60 border border-border rounded transition-colors"
+                className="h-9 px-3.5 inline-flex items-center justify-center text-sm font-medium text-white bg-primary hover:bg-primary-hover rounded transition-colors"
               >
                 {t("nav.signup", "Sign up")}
               </Link>
@@ -187,40 +138,25 @@ export function Header({ user }: HeaderProps) {
           }`}
         >
           <nav className="flex flex-col space-y-1">
-            {!isWorkspace ? (
-              <>
-                {publicLinks.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="px-3 py-2 text-base text-foreground hover:bg-surface rounded transition-colors"
-                  >
-                    {link.label}
-                  </Link>
-                ))}
-              </>
-            ) : (
-              <>
-                {workspaceLinks.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="px-3 py-2 text-base text-foreground hover:bg-surface rounded transition-colors flex items-center gap-2"
-                  >
-                    <link.icon className="w-4 h-4 text-primary" />
-                    <span>{link.label}</span>
-                  </Link>
-                ))}
-                <Link
-                  href="/"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="px-3 py-2 text-sm text-muted hover:bg-surface rounded"
-                >
-                  Back to Public Landing
-                </Link>
-              </>
+            {publicLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-3 py-2 text-base text-foreground hover:bg-surface rounded transition-colors"
+              >
+                {link.label}
+              </Link>
+            ))}
+            {user && (
+              <Link
+                href="/dashboard"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-3 py-2 text-base font-medium text-primary hover:bg-primary-light/50 rounded transition-colors flex items-center gap-2"
+              >
+                <LayoutDashboard className="w-4 h-4" />
+                <span>Dashboard</span>
+              </Link>
             )}
           </nav>
 
@@ -231,14 +167,14 @@ export function Header({ user }: HeaderProps) {
                 onClick={() => setMobileMenuOpen(false)}
                 className="w-full text-center py-2.5 text-sm font-medium text-foreground hover:bg-surface border border-border rounded"
               >
-                Log in
+                {t("nav.login", "Log in")}
               </Link>
               <Link
                 href="/register"
                 onClick={() => setMobileMenuOpen(false)}
                 className="w-full text-center py-2.5 text-sm font-medium text-white bg-primary hover:bg-primary-hover rounded"
               >
-                Sign up
+                {t("nav.signup", "Sign up")}
               </Link>
             </div>
           )}

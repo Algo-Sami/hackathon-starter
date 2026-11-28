@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Sparkles, CheckCircle2, ShieldCheck, MapPin } from "lucide-react";
+import { Sparkles, CheckCircle2, ShieldCheck, Layers, Cpu } from "lucide-react";
 import { siteConfig } from "@/config/site";
 
 const COPYRIGHT_YEAR = 2026;
@@ -10,13 +10,8 @@ const COPYRIGHT_YEAR = 2026;
 export function Footer() {
   const pathname = usePathname();
 
-  // When on dashboard / workspace, remove landing page footer completely
-  if (
-    pathname.startsWith("/dashboard") ||
-    pathname === "/plan" ||
-    pathname === "/messages" ||
-    pathname === "/trace"
-  ) {
+  // When on dashboard workspace, use dedicated dashboard layout
+  if (pathname.startsWith("/dashboard")) {
     return null;
   }
 
@@ -39,16 +34,16 @@ export function Footer() {
               </span>
             </Link>
             <p className="text-sm text-muted leading-relaxed max-w-[460px]">
-              {siteConfig.description}
+              Full-Stack Competition Starter platform featuring Next.js App Router, Supabase Auth & PostgreSQL, bilingual English & Urdu localization, and speech accessibility tools.
             </p>
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-light text-primary border border-primary-accent/30">
                 <CheckCircle2 className="w-3 h-3" />
-                Islamabad Hackathon 2026
+                Competition Ready
               </span>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-surface text-muted border border-border">
                 <ShieldCheck className="w-3 h-3" />
-                Deterministic Verification
+                Row-Level Security (RLS)
               </span>
             </div>
           </div>
@@ -56,65 +51,79 @@ export function Footer() {
           {/* Column 2: Navigation */}
           <div className="space-y-3">
             <h3 className="text-sm font-semibold text-foreground tracking-tight">
-              Event Planning
+              Navigation
             </h3>
             <ul className="space-y-2 text-sm">
               <li>
-                <Link href="/" className="text-muted hover:text-foreground transition-colors">
-                  Workspace Dashboard
+                <Link href="/#home" className="text-muted hover:text-foreground transition-colors">
+                  Home
                 </Link>
               </li>
               <li>
-                <Link href="/plan" className="text-muted hover:text-foreground transition-colors">
-                  Five-Area Event Plan
+                <Link href="/#features" className="text-muted hover:text-foreground transition-colors">
+                  Features
                 </Link>
               </li>
               <li>
-                <Link href="/messages" className="text-muted hover:text-foreground transition-colors">
-                  Messages & Decisions
+                <Link href="/#about" className="text-muted hover:text-foreground transition-colors">
+                  About
                 </Link>
               </li>
               <li>
-                <Link href="/trace" className="text-muted hover:text-foreground transition-colors">
-                  AI Model-Call Trace
+                <Link href="/#contact" className="text-muted hover:text-foreground transition-colors">
+                  Contact
+                </Link>
+              </li>
+              <li>
+                <Link href="/login" className="text-muted hover:text-foreground transition-colors">
+                  Log in
+                </Link>
+              </li>
+              <li>
+                <Link href="/register" className="text-muted hover:text-foreground transition-colors">
+                  Register
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Column 3: Scenario Specifications */}
+          {/* Column 3: Architecture Stack */}
           <div className="space-y-3">
             <h3 className="text-sm font-semibold text-foreground tracking-tight">
-              Scenario Brief
+              Technology Stack
             </h3>
             <ul className="space-y-1.5 text-xs text-muted">
               <li className="flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
-                <span>Islamabad, Pakistan</span>
+                <Layers className="w-3.5 h-3.5 text-primary shrink-0" />
+                <span>Next.js 15 (App Router) & TypeScript</span>
               </li>
-              <li>
-                <strong className="text-foreground font-medium">Headcount:</strong> 150 Students (50 Teams)
+              <li className="flex items-center gap-1.5">
+                <ShieldCheck className="w-3.5 h-3.5 text-primary shrink-0" />
+                <span>Supabase SSR Authentication</span>
               </li>
-              <li>
-                <strong className="text-foreground font-medium">Duration:</strong> Strictly 4.0 Hours
+              <li className="flex items-center gap-1.5">
+                <Cpu className="w-3.5 h-3.5 text-primary shrink-0" />
+                <span>Tailwind CSS & Lucide Icons</span>
               </li>
-              <li>
-                <strong className="text-foreground font-medium">Budget:</strong> Rs 650,000 Approved
+              <li className="flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0" />
+                <span>Text-to-Speech & Speech-to-Text</span>
               </li>
-              <li>
-                <strong className="text-foreground font-medium">Judges:</strong> 17 Available Evaluators
+              <li className="flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0" />
+                <span>English & Urdu Bilingual Support</span>
               </li>
             </ul>
           </div>
         </div>
 
-        {/* Bottom Bar: Copyright & Principles */}
+        {/* Bottom Bar: Copyright */}
         <div className="mt-10 pt-6 border-t border-border flex flex-col sm:flex-row items-center justify-between text-xs text-muted gap-4">
           <p>
-            © {COPYRIGHT_YEAR} {siteConfig.name}. Mind to Machine Hackathon.
+            © {COPYRIGHT_YEAR} {siteConfig.name}. All rights reserved.
           </p>
           <p className="text-xs text-muted">
-            AI interprets natural language • Deterministic code performs calculations and validation
+            Engineered for high performance, accessibility, and competition excellence.
           </p>
         </div>
       </div>
