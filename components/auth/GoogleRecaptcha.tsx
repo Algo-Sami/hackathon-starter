@@ -78,21 +78,28 @@ export const GoogleRecaptcha = memo(
     // Google official testing site key for localhost development
     const GOOGLE_DEV_TEST_KEY = "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI";
 
-    // Determine active site key:
-    // Automatically use Google's official test key on localhost/127.0.0.1
-    // to prevent domain restriction errors, while using the production key in production.
-    const [resolvedSiteKey, setResolvedSiteKey] = useState<string>(
-      siteKey || process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || ""
-    );
-
-    useEffect(() => {
+    // Helper to determine the correct site key
+    const getActiveSiteKey = () => {
+      if (siteKey) return siteKey;
       if (typeof window !== "undefined") {
         const isLocal =
           window.location.hostname === "localhost" ||
           window.location.hostname === "127.0.0.1";
-        if (isLocal && !siteKey) {
-          setResolvedSiteKey(GOOGLE_DEV_TEST_KEY);
+        if (isLocal) return GOOGLE_DEV_TEST_KEY;
+      }
+      return process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || GOOGLE_DEV_TEST_KEY;
+    };
+
+    const [resolvedSiteKey, setResolvedSiteKey] = useState<string>(getActiveSiteKey);
+
+    useEffect(() => {
+      const activeKey = getActiveSiteKey();
+      if (activeKey !== resolvedSiteKey) {
+        if (containerRef.current) {
+          containerRef.current.innerHTML = "";
         }
+        widgetIdRef.current = null;
+        setResolvedSiteKey(activeKey);
       }
     }, [siteKey]);
 
@@ -152,10 +159,9 @@ export const GoogleRecaptcha = memo(
           return;
         }
 
-        // If the DOM container already has child elements, avoid duplicate render
+        // Clean container to ensure fresh render with resolvedSiteKey
         if (containerRef.current.hasChildNodes()) {
-          setIsLoaded(true);
-          return;
+          containerRef.current.innerHTML = "";
         }
 
         try {

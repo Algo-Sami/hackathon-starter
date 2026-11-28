@@ -11,8 +11,14 @@ export async function HeaderServer() {
   const headersList = await headers();
   const pathname = headersList.get("x-pathname") || "";
 
-  // Never render the public landing header on dashboard
-  if (pathname.startsWith("/dashboard")) {
+  // Never render the public landing header on dashboard or auth pages
+  if (
+    pathname.startsWith("/dashboard") ||
+    pathname === "/register" ||
+    pathname === "/login" ||
+    pathname === "/forgot-password" ||
+    pathname === "/reset-password"
+  ) {
     return null;
   }
 

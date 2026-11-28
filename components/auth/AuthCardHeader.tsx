@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Square } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { useTranslation } from "@/components/providers/LanguageProvider";
 
@@ -15,23 +15,39 @@ export function AuthCardHeader({ titleKey, subtitleKey }: AuthCardHeaderProps) {
 
   return (
     <div className="text-center mb-6">
+      {/* Brand Identity with Circular "E" Logo */}
       <Link
         href="/"
-        className="inline-flex items-center gap-2 group mb-3 focus:outline-none"
+        className="inline-flex items-center gap-3 group mb-4 focus:outline-none select-none hover:scale-105 transition-transform"
         aria-label={`${siteConfig.name} Home`}
       >
-        <div className="w-8 h-8 rounded bg-primary flex items-center justify-center text-white font-bold text-sm shadow-xs group-hover:bg-primary-hover transition-colors">
-          <Square className="w-4 h-4 fill-white text-white" />
+        <div className="w-11 h-11 rounded-full bg-gradient-to-tr from-[#0a1128] via-indigo-900 to-blue-600 flex items-center justify-center text-white font-extrabold text-base shadow-sm ring-2 ring-blue-500/20">
+          <span>E</span>
         </div>
-        <span className="font-semibold text-xl tracking-tight text-foreground">
-          {siteConfig.name}
-        </span>
+        <div className="flex flex-col text-start">
+          <span className="font-extrabold text-base sm:text-lg tracking-tight text-[#0a1128] dark:text-white leading-tight font-sans">
+            {siteConfig.name}
+          </span>
+          <span className="text-[9px] font-semibold tracking-wider text-slate-500 uppercase">
+            {siteConfig.tagline}
+          </span>
+        </div>
       </Link>
-      <h1 className="text-xl font-semibold text-foreground tracking-tight">
-        {t(titleKey)}
+
+      {/* Small blue gradient decorative pill */}
+      <div className="flex justify-center mb-2">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200/60 dark:border-blue-900/40">
+          <Sparkles className="w-3 h-3 text-blue-600" />
+          <span>Smart Employee Portal</span>
+        </span>
+      </div>
+
+      {/* Form Heading & Subtitle */}
+      <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0a1128] dark:text-white tracking-tight font-sans">
+        {t(titleKey, "Create an Account")}
       </h1>
-      <p className="text-xs text-muted mt-1 leading-relaxed">
-        {t(subtitleKey)}
+      <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+        {t(subtitleKey, "Sign up to get started with the platform")}
       </p>
     </div>
   );
