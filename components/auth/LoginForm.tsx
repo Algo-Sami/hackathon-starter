@@ -42,6 +42,9 @@ export function LoginForm({ next = "/" }: { next?: string }) {
     if (!email.trim()) {
       errs.email = t("auth.errors.emailRequired");
     }
+    if (!password.trim()) {
+      errs.password = t("auth.errors.passwordRequired");
+    }
 
     setFieldErrors(errs);
     setCaptchaError(null);

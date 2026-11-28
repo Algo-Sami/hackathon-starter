@@ -22,12 +22,15 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   const { q } = await searchParams;
   const rawQuery = q || "";
   const session = await getAppSession();
+  if (!session) {
+    redirect("/login");
+  }
 
   const supabase = await createClient();
-  const userRole = session?.role || "Employee";
-  const fullName = session?.fullName || "Employee";
-  const userEmail = session?.email || "search@employeehub.local";
-  const avatarUrl = session?.avatarUrl || null;
+  const userRole = session.role;
+  const fullName = session.fullName;
+  const userEmail = session.email;
+  const avatarUrl = session.avatarUrl;
 
   // Fetch all employee records with safe in-memory search fallback
   const { data: allData } = await supabase
@@ -114,17 +117,16 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
               </button>
             </form>
 
-            {/* V5: Reflected XSS demonstration container - Unescaped reflection of raw query parameter */}
+            {/* V5: Reflected XSS Remediation - Secure auto-escaped rendering preventing tag or script execution */}
             {rawQuery && (
               <div
                 className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 flex items-center gap-2"
                 data-testid="search-reflection"
               >
                 <span className="font-semibold text-slate-400">Search query results for:</span>
-                <span
-                  className="font-bold text-[#0a1128] dark:text-white"
-                  dangerouslySetInnerHTML={{ __html: rawQuery }}
-                />
+                <span className="font-bold text-[#0a1128] dark:text-white">
+                  {rawQuery}
+                </span>
               </div>
             )}
           </div>

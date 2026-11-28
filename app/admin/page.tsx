@@ -28,30 +28,23 @@ export const metadata = {
 
 export default async function AdminPanelPage({ searchParams }: AdminPageProps) {
   await connection();
-  const { role: urlRole } = await searchParams;
   const session = await getAppSession();
 
-  // V3 Privilege Escalation evaluation:
-  // Legitimate admin check OR URL-supplied role parameter (for V3 demonstration)
-  const isUrlEscalated =
-    urlRole &&
-    (urlRole.toLowerCase() === "admin" ||
-      urlRole.toLowerCase() === "administrator");
-
-  // If not escalated and no active session, require login
-  if (!session && !isUrlEscalated) {
+  // V3 Remediation: Strict authentication required. Client-supplied URL roles (?role=...) are completely ignored.
+  if (!session) {
     redirect("/login");
   }
 
   const supabase = await createClient();
-  const userEmail = session?.email || "admin@employeehub.local";
-  const fullName = session?.fullName || (isUrlEscalated ? "Escalated Administrator" : "Employee");
-  const dbRole = session?.role || (isUrlEscalated ? "Administrator" : "Employee");
+  const userEmail = session.email;
+  const fullName = session.fullName;
+  const dbRole = session.role; // Trusted server-side database role ONLY
 
+  // Genuine Admin verification ONLY (Privilege Escalation patched)
   const isGenuineAdmin =
     dbRole.toLowerCase() === "admin" || dbRole.toLowerCase() === "administrator";
 
-  const hasAdminAccess = isGenuineAdmin || isUrlEscalated;
+  const hasAdminAccess = isGenuineAdmin;
 
   // Fetch admin stats if access granted
   let totalEmployees = 0;

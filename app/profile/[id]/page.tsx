@@ -30,15 +30,76 @@ export default async function EmployeeProfilePage({ params }: ProfilePageProps) 
   const { id } = await params;
   const session = await getAppSession();
 
-  const supabase = await createClient();
-  const userRole = session?.role || "Employee";
-  const fullName = session?.fullName || "Employee Viewer";
-  const userEmail = session?.email || "viewer@employeehub.local";
-  const avatarUrl = session?.avatarUrl || null;
+  // V4 Remediation: Authentication is mandatory
+  if (!session) {
+    redirect("/login");
+  }
 
-  // V4 Demonstration: Query employee profile by numeric or string ID without checking ownership
-  let employeeRecord = null;
   const isNumeric = /^\d+$/.test(id);
+  const targetId = isNumeric ? parseInt(id, 10) : id;
+
+  // Object-level authorization check: Only the record owner or an Administrator can view this profile
+  const isOwner =
+    session.numericId === targetId ||
+    session.employeeId.toLowerCase() === id.toLowerCase() ||
+    session.username.toLowerCase() === id.toLowerCase();
+
+  const isAdministrator =
+    session.role.toLowerCase() === "admin" ||
+    session.role.toLowerCase() === "administrator";
+
+  const isAuthorized = isOwner || isAdministrator;
+
+  if (!isAuthorized) {
+    // 403 Forbidden: IDOR Protection Enforced
+    return (
+      <div className="min-h-screen bg-[#f8fbff] dark:bg-slate-950 flex flex-col md:flex-row font-sans">
+        <Sidebar userRole={session.role} employeeId={String(session.numericId)} />
+        <div className="flex-1 flex flex-col min-w-0">
+          <Topbar
+            title="Access Denied"
+            userName={session.fullName}
+            userEmail={session.email}
+            userRole={session.role}
+            avatarUrl={session.avatarUrl}
+            employeeId={String(session.numericId)}
+          />
+          <main className="flex-1 p-6 sm:p-8 lg:p-10 max-w-2xl mx-auto flex items-center justify-center">
+            <div className="w-full p-8 rounded-3xl bg-white dark:bg-slate-900 border border-red-200 dark:border-red-900 shadow-lg text-center space-y-4">
+              <div className="w-16 h-16 rounded-full bg-red-50 dark:bg-red-950/60 text-red-600 flex items-center justify-center mx-auto">
+                <BadgeAlert className="w-8 h-8" />
+              </div>
+              <span className="text-xs font-bold uppercase tracking-wider text-red-600 bg-red-50 dark:bg-red-950/60 px-3 py-1 rounded-full border border-red-200 dark:border-red-900">
+                403 Forbidden
+              </span>
+              <h1 className="text-xl font-bold text-[#0a1128] dark:text-white">
+                IDOR Protection: Access Denied
+              </h1>
+              <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+                You do not have permission to inspect another employee&apos;s private record. Only the profile owner or an Administrator can view this information.
+              </p>
+              <div className="pt-2">
+                <Link
+                  href={`/profile/${session.numericId}`}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#0a1128] hover:bg-slate-900 transition-colors"
+                >
+                  View My Own Profile
+                </Link>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    );
+  }
+
+  const supabase = await createClient();
+  const userRole = session.role;
+  const fullName = session.fullName;
+  const userEmail = session.email;
+  const avatarUrl = session.avatarUrl;
+
+  let employeeRecord = null;
 
   if (isNumeric) {
     const { data } = await supabase
