@@ -75,9 +75,27 @@ export const GoogleRecaptcha = memo(
       callbacksRef.current = { onVerify, onExpire, onError };
     });
 
-    // Determine active site key and language
-    const resolvedSiteKey =
-      siteKey || process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || "";
+    // Google official testing site key for localhost development
+    const GOOGLE_DEV_TEST_KEY = "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI";
+
+    // Determine active site key:
+    // Automatically use Google's official test key on localhost/127.0.0.1
+    // to prevent domain restriction errors, while using the production key in production.
+    const [resolvedSiteKey, setResolvedSiteKey] = useState<string>(
+      siteKey || process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || ""
+    );
+
+    useEffect(() => {
+      if (typeof window !== "undefined") {
+        const isLocal =
+          window.location.hostname === "localhost" ||
+          window.location.hostname === "127.0.0.1";
+        if (isLocal && !siteKey) {
+          setResolvedSiteKey(GOOGLE_DEV_TEST_KEY);
+        }
+      }
+    }, [siteKey]);
+
     const resolvedHl = hl || language || "en";
 
     // Expose reset and getResponse imperative handles
