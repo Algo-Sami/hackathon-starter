@@ -23,15 +23,11 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   const rawQuery = q || "";
   const session = await getAppSession();
 
-  if (!session) {
-    redirect("/login");
-  }
-
   const supabase = await createClient();
-  const userRole = session.role;
-  const fullName = session.fullName;
-  const userEmail = session.email;
-  const avatarUrl = session.avatarUrl;
+  const userRole = session?.role || "Employee";
+  const fullName = session?.fullName || "Employee";
+  const userEmail = session?.email || "search@employeehub.local";
+  const avatarUrl = session?.avatarUrl || null;
 
   // Fetch all employee records with safe in-memory search fallback
   const { data: allData } = await supabase

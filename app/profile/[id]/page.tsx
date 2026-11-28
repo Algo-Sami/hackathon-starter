@@ -30,15 +30,11 @@ export default async function EmployeeProfilePage({ params }: ProfilePageProps) 
   const { id } = await params;
   const session = await getAppSession();
 
-  if (!session) {
-    redirect("/login");
-  }
-
   const supabase = await createClient();
-  const userRole = session.role;
-  const fullName = session.fullName;
-  const userEmail = session.email;
-  const avatarUrl = session.avatarUrl;
+  const userRole = session?.role || "Employee";
+  const fullName = session?.fullName || "Employee Viewer";
+  const userEmail = session?.email || "viewer@employeehub.local";
+  const avatarUrl = session?.avatarUrl || null;
 
   // V4 Demonstration: Query employee profile by numeric or string ID without checking ownership
   let employeeRecord = null;

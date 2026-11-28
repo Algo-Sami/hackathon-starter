@@ -31,23 +31,25 @@ export default async function AdminPanelPage({ searchParams }: AdminPageProps) {
   const { role: urlRole } = await searchParams;
   const session = await getAppSession();
 
-  if (!session) {
-    redirect("/login");
-  }
-
-  const supabase = await createClient();
-  const userEmail = session.email;
-  const fullName = session.fullName;
-  const dbRole = session.role;
-
   // V3 Privilege Escalation evaluation:
   // Legitimate admin check OR URL-supplied role parameter (for V3 demonstration)
-  const isGenuineAdmin =
-    dbRole.toLowerCase() === "admin" || dbRole.toLowerCase() === "administrator";
   const isUrlEscalated =
     urlRole &&
     (urlRole.toLowerCase() === "admin" ||
       urlRole.toLowerCase() === "administrator");
+
+  // If not escalated and no active session, require login
+  if (!session && !isUrlEscalated) {
+    redirect("/login");
+  }
+
+  const supabase = await createClient();
+  const userEmail = session?.email || "admin@employeehub.local";
+  const fullName = session?.fullName || (isUrlEscalated ? "Escalated Administrator" : "Employee");
+  const dbRole = session?.role || (isUrlEscalated ? "Administrator" : "Employee");
+
+  const isGenuineAdmin =
+    dbRole.toLowerCase() === "admin" || dbRole.toLowerCase() === "administrator";
 
   const hasAdminAccess = isGenuineAdmin || isUrlEscalated;
 
@@ -70,7 +72,7 @@ export default async function AdminPanelPage({ searchParams }: AdminPageProps) {
           userName={fullName}
           userEmail={userEmail}
           userRole={hasAdminAccess ? "Administrator" : dbRole}
-          avatarUrl={session.avatarUrl}
+          avatarUrl={session?.avatarUrl || null}
         />
 
         <main className="flex-1 p-6 sm:p-8 lg:p-10 space-y-6 max-w-5xl w-full mx-auto">
