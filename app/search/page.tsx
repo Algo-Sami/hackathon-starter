@@ -20,7 +20,11 @@ export const metadata = {
 export default async function SearchPage({ searchParams }: SearchPageProps) {
   await connection();
   const { q } = await searchParams;
-  const rawQuery = q || "";
+  const rawQuery = (q || "").trim();
+  const hasHtmlTags = /<[^>]*>/g.test(rawQuery) || rawQuery.includes("<") || rawQuery.includes(">");
+  // Strictly strip HTML tags, scripts, and angle brackets
+  const sanitizedQuery = rawQuery.replace(/<[^>]*>?/gm, "").replace(/[<>]/g, "").trim();
+
   const session = await getAppSession();
   if (!session) {
     redirect("/login");
@@ -51,8 +55,8 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   }));
 
   let matchingEmployees: EmployeeRecord[] = [];
-  if (rawQuery.trim()) {
-    const qLower = rawQuery.trim().toLowerCase();
+  if (sanitizedQuery) {
+    const qLower = sanitizedQuery.toLowerCase();
     matchingEmployees = allEmployees.filter(
       (emp) =>
         emp.full_name.toLowerCase().includes(qLower) ||
@@ -104,7 +108,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                 <input
                   type="text"
                   name="q"
-                  defaultValue={rawQuery}
+                  defaultValue={sanitizedQuery}
                   placeholder="Enter employee name or query..."
                   className="w-full text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl pl-10 pr-4 py-2.5 text-[#0a1128] dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
                 />
@@ -117,15 +121,25 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
               </button>
             </form>
 
-            {/* V5: Reflected XSS Remediation - Secure auto-escaped rendering preventing tag or script execution */}
-            {rawQuery && (
+            {/* Sanitization Notice when HTML/Script tags are stripped */}
+            {hasHtmlTags && (
+              <div className="mt-4 p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-xs text-amber-800 dark:text-amber-300 flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                <span>
+                  Security filter applied: Injected HTML and script tags have been stripped.
+                </span>
+              </div>
+            )}
+
+            {/* V5: Safe search query reflection */}
+            {sanitizedQuery && (
               <div
                 className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 flex items-center gap-2"
                 data-testid="search-reflection"
               >
                 <span className="font-semibold text-slate-400">Search query results for:</span>
                 <span className="font-bold text-[#0a1128] dark:text-white">
-                  {rawQuery}
+                  {sanitizedQuery}
                 </span>
               </div>
             )}
@@ -134,9 +148,9 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
           {/* Search Results Table */}
           <EmployeeTable
             employees={matchingEmployees}
-            title={rawQuery ? `Search Results for "${rawQuery}"` : "All Personnel Directory"}
+            title={sanitizedQuery ? `Search Results for "${sanitizedQuery}"` : "All Personnel Directory"}
             subtitle={
-              rawQuery
+              sanitizedQuery
                 ? `Found ${matchingEmployees.length} matching employee records in database.`
                 : "Browse and select an employee record to view full profile details."
             }
