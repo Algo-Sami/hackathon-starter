@@ -17,9 +17,14 @@ export function Navbar({ user }: NavbarProps) {
   const pathname = usePathname();
   const { t, isRTL } = useTranslation();
 
-  // Hide landing navbar on dashboard and auth pages (register, login, etc.)
+  // Hide landing navbar on dashboard, employee portal routes, and auth pages
   if (
     pathname.startsWith("/dashboard") ||
+    pathname.startsWith("/employees") ||
+    pathname.startsWith("/profile") ||
+    pathname.startsWith("/search") ||
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/quick-login") ||
     pathname === "/register" ||
     pathname === "/login" ||
     pathname === "/forgot-password" ||

@@ -10,9 +10,14 @@ const COPYRIGHT_YEAR = 2026;
 export function Footer() {
   const pathname = usePathname();
 
-  // Hide on dashboard workspace and auth pages (login, register, forgot-password, reset-password)
+  // Hide on dashboard workspace, employee portal routes, and auth pages
   if (
     pathname.startsWith("/dashboard") ||
+    pathname.startsWith("/employees") ||
+    pathname.startsWith("/profile") ||
+    pathname.startsWith("/search") ||
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/quick-login") ||
     pathname === "/login" ||
     pathname === "/register" ||
     pathname === "/forgot-password" ||

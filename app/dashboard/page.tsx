@@ -1,32 +1,26 @@
 import { redirect } from "next/navigation";
-import Link from "next/link";
-import {
-  Sparkles,
-  LogOut,
-  User,
-  Shield,
-  Layers,
-  Code2,
-  Mic,
-  Volume2,
-  Globe2,
-  ExternalLink,
-  CheckCircle2,
-  FolderPlus,
-  ArrowRight,
-} from "lucide-react";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { logoutAction } from "@/app/actions/auth";
-import { siteConfig } from "@/config/site";
+import { Sidebar } from "@/components/dashboard/Sidebar";
+import { Topbar } from "@/components/dashboard/Topbar";
+import { StatsCard } from "@/components/dashboard/StatsCard";
+import { ProfileCard } from "@/components/dashboard/ProfileCard";
+import { QuickAccessSection } from "@/components/dashboard/QuickAccessSection";
+import { ActivitySection } from "@/components/dashboard/ActivitySection";
+import { EmployeeTable, type EmployeeRecord } from "@/components/dashboard/EmployeeTable";
+import { VulnerabilityLabsCard } from "@/components/dashboard/VulnerabilityLabsCard";
+import { Calendar, Shield, Sparkles } from "lucide-react";
 
 export const metadata = {
   title: "Dashboard",
-  description: "Competition starter dashboard",
+  description: "Employee Hub Workforce Management Dashboard",
 };
 
 export default async function DashboardPage() {
+  await connection();
   const supabase = await createClient();
 
+  // Verify authenticated session
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -35,240 +29,230 @@ export default async function DashboardPage() {
     redirect("/login");
   }
 
-  // Fetch user profile from database
+  // 1. Fetch user profile from public.profiles
   const { data: profile } = await supabase
     .from("profiles")
     .select("*")
     .eq("id", user.id)
     .single();
 
+  const userEmail = user.email || "";
   const fullName =
-    profile?.full_name || user.user_metadata?.full_name || "Competitor";
-  const role = profile?.role || user.user_metadata?.role || "Participant";
-  const email = user.email || "";
+    profile?.full_name || user.user_metadata?.full_name || "Employee";
+  const userRole =
+    profile?.role || user.user_metadata?.role || "Employee";
+  const avatarUrl =
+    profile?.avatar_url || user.user_metadata?.avatar_url || null;
+
+  // 2. Fetch or sync employee record from public.employees
+  let { data: myEmployee } = await supabase
+    .from("employees")
+    .select("*")
+    .or(`profile_id.eq.${user.id},email.eq.${userEmail}`)
+    .limit(1)
+    .maybeSingle();
+
+  // If no employee row exists yet for this user, insert or adopt one
+  if (!myEmployee) {
+    const generatedId = `EMP-${user.id.replace(/-/g, "").slice(0, 4).toUpperCase()}`;
+    const username = userEmail.split("@")[0].replace(/[^a-zA-Z0-9_]/g, "_") || "user";
+
+    const { data: inserted } = await supabase
+      .from("employees")
+      .insert({
+        employee_id: generatedId,
+        username: username,
+        full_name: fullName,
+        email: userEmail,
+        role: userRole,
+        department: "Operations & Systems",
+        status: "Active",
+        avatar_url: avatarUrl,
+        profile_id: user.id,
+      })
+      .select()
+      .single();
+
+    myEmployee = inserted;
+  }
+
+  const employeeId = myEmployee?.employee_id || "EMP-001";
+  const numericId = myEmployee?.id || 1;
+  const department = myEmployee?.department || "Core Organization";
+  const username = myEmployee?.username || userEmail.split("@")[0] || "employee";
+  const accountStatus = myEmployee?.status || "Active";
+
+  // 3. Fetch all employees for statistics and directory table
+  const { data: allEmployeesData } = await supabase
+    .from("employees")
+    .select("*")
+    .order("id", { ascending: true });
+
+  const allEmployees: EmployeeRecord[] = (allEmployeesData || []).map((e) => ({
+    id: e.id,
+    employee_id: e.employee_id,
+    username: e.username,
+    full_name: e.full_name,
+    email: e.email,
+    role: e.role,
+    department: e.department,
+    status: e.status,
+    avatar_url: e.avatar_url,
+  }));
+
+  const totalEmployees = allEmployees.length;
+  const activeEmployees = allEmployees.filter((e) => e.status === "Active").length;
+  const totalAdmins = allEmployees.filter(
+    (e) =>
+      e.role.toLowerCase() === "admin" ||
+      e.role.toLowerCase() === "administrator"
+  ).length;
+
+  // Formatted date string for the welcome section
+  const todayFormatted = new Date().toLocaleDateString("en-US", {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+
+  const isAdmin =
+    userRole.toLowerCase() === "admin" ||
+    userRole.toLowerCase() === "administrator";
 
   return (
-    <div className="min-h-screen bg-surface/30 flex flex-col">
-      {/* ── Top Dashboard Header ── */}
-      <header className="sticky top-0 z-30 bg-background/95 backdrop-blur-xs border-b border-border">
-        <div className="site-container h-16 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link
-              href="/"
-              className="flex items-center gap-2.5 group focus:outline-none"
-              aria-label="Home"
-            >
-              <div className="w-8 h-8 rounded bg-primary flex items-center justify-center text-white font-bold text-sm shadow-xs group-hover:bg-primary-hover transition-colors">
-                <Sparkles className="w-4 h-4 fill-white text-white" />
-              </div>
-              <div className="flex flex-col">
-                <span className="font-semibold text-base tracking-tight text-foreground leading-none">
-                  {siteConfig.name}
-                </span>
-                <span className="text-[10px] text-muted font-medium tracking-wide uppercase mt-0.5">
-                  Dashboard
-                </span>
-              </div>
-            </Link>
-
-            <div className="hidden sm:flex items-center gap-2 border-s border-border ps-4 ms-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-light text-primary border border-primary-accent/30">
-                <Shield className="w-3 h-3" />
-                {role}
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <Link
-              href="/"
-              className="text-xs text-muted hover:text-foreground hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded hover:bg-surface border border-transparent hover:border-border transition-colors"
-            >
-              <span>Public Landing</span>
-              <ExternalLink className="w-3 h-3" />
-            </Link>
-
-            {/* User Info Capsule */}
-            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-surface border border-border text-xs">
-              <div className="w-5 h-5 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-[10px]">
-                {fullName.charAt(0).toUpperCase()}
-              </div>
-              <span className="font-medium text-foreground max-w-[120px] truncate hidden md:inline-block">
-                {fullName}
-              </span>
-            </div>
-
-            {/* Sign Out Form */}
-            <form action={logoutAction}>
-              <button
-                type="submit"
-                className="h-8 px-3 inline-flex items-center justify-center gap-1.5 text-xs font-medium text-muted hover:text-red-600 bg-surface hover:bg-red-50 dark:hover:bg-red-950/20 border border-border rounded transition-colors"
-                title="Sign Out"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Sign Out</span>
-              </button>
-            </form>
-          </div>
-        </div>
-      </header>
+    <div className="min-h-screen bg-[#f8fbff] dark:bg-slate-950 flex flex-col md:flex-row font-sans selection:bg-blue-100 selection:text-blue-900">
+      {/* ── Left Sidebar ── */}
+      <Sidebar userRole={userRole} employeeId={String(numericId)} />
 
       {/* ── Main Dashboard Workspace ── */}
-      <main className="flex-1 site-container py-8 space-y-8">
-        {/* Welcome Banner */}
-        <section className="p-6 sm:p-8 rounded-xl bg-gradient-to-r from-primary/10 via-primary-light/40 to-surface border border-primary/20 relative overflow-hidden">
-          <div className="max-w-2xl relative z-10 space-y-3">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary text-white">
-              <Sparkles className="w-3 h-3" />
-              <span>Workspace Ready</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-              Welcome back, {fullName}! 👋
-            </h1>
-            <p className="text-sm text-muted leading-relaxed">
-              Your competition environment is primed and ready. All previous post-login demo screens have been cleanly pruned, preserving your full-stack authentication, English-to-Urdu bilingual localization, and speech accessibility capabilities.
-            </p>
-            <div className="pt-2 flex flex-wrap items-center gap-3 text-xs text-muted">
-              <span className="flex items-center gap-1">
-                <CheckCircle2 className="w-3.5 h-3.5 text-green-600" />
-                Supabase Auth Verified ({email})
-              </span>
-              <span className="flex items-center gap-1">
-                <CheckCircle2 className="w-3.5 h-3.5 text-green-600" />
-                Role: {role}
-              </span>
-            </div>
-          </div>
-        </section>
+      <div className="flex-1 flex flex-col min-w-0">
+        <Topbar
+          title="Dashboard"
+          userName={fullName}
+          userEmail={userEmail}
+          userRole={userRole}
+          avatarUrl={avatarUrl}
+          employeeId={String(numericId)}
+        />
 
-        {/* ── Quick Metrics Row ── */}
-        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="p-5 rounded-lg bg-background border border-border space-y-2">
-            <div className="flex items-center justify-between text-muted">
-              <span className="text-xs font-medium uppercase tracking-wider">Environment</span>
-              <Code2 className="w-4 h-4 text-primary" />
-            </div>
-            <div className="text-2xl font-bold text-foreground">Next.js 15</div>
-            <p className="text-xs text-muted">App Router & TypeScript</p>
-          </div>
+        <main className="flex-1 p-6 sm:p-8 lg:p-10 space-y-8 max-w-7xl w-full mx-auto">
+          {/* ── 1. Main Welcome Section ── */}
+          <section className="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-white via-blue-50/50 to-indigo-50/40 dark:from-slate-900 dark:via-slate-900/90 dark:to-slate-800/80 border border-slate-200/80 dark:border-slate-800 shadow-[0_12px_35px_rgba(0,0,0,0.04)] relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            {/* Ambient Background Accents */}
+            <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-bl from-blue-400/15 via-purple-400/10 to-transparent rounded-full blur-3xl pointer-events-none" />
 
-          <div className="p-5 rounded-lg bg-background border border-border space-y-2">
-            <div className="flex items-center justify-between text-muted">
-              <span className="text-xs font-medium uppercase tracking-wider">Database & Auth</span>
-              <Shield className="w-4 h-4 text-primary" />
-            </div>
-            <div className="text-2xl font-bold text-foreground">Supabase SSR</div>
-            <p className="text-xs text-muted">Strict Row Level Security</p>
-          </div>
-
-          <div className="p-5 rounded-lg bg-background border border-border space-y-2">
-            <div className="flex items-center justify-between text-muted">
-              <span className="text-xs font-medium uppercase tracking-wider">Localization</span>
-              <Globe2 className="w-4 h-4 text-primary" />
-            </div>
-            <div className="text-2xl font-bold text-foreground">Bilingual</div>
-            <p className="text-xs text-muted">English & Nastaliq Urdu</p>
-          </div>
-
-          <div className="p-5 rounded-lg bg-background border border-border space-y-2">
-            <div className="flex items-center justify-between text-muted">
-              <span className="text-xs font-medium uppercase tracking-wider">Voice Accessibility</span>
-              <Volume2 className="w-4 h-4 text-primary" />
-            </div>
-            <div className="text-2xl font-bold text-foreground">TTS & STT</div>
-            <p className="text-xs text-muted">Audio Synthesis & Recognition</p>
-          </div>
-        </section>
-
-        {/* ── Starter Modules ── */}
-        <section className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-lg font-bold tracking-tight text-foreground">
-                Competition Modules
-              </h2>
-              <p className="text-xs text-muted">
-                Pre-wired components ready for your new hackathon problem statement.
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {/* Module 1: Build New Feature */}
-            <div className="p-6 rounded-xl bg-background border border-border hover:border-primary/40 transition-colors flex flex-col justify-between space-y-4">
-              <div className="space-y-3">
-                <div className="w-10 h-10 rounded-lg bg-primary-light text-primary flex items-center justify-center">
-                  <FolderPlus className="w-5 h-5" />
-                </div>
-                <h3 className="font-semibold text-foreground text-base">
-                  Main Application Engine
-                </h3>
-                <p className="text-xs text-muted leading-relaxed">
-                  Scaffold your new feature routes, UI components, and state management here. Connect directly to Supabase via server actions or client hooks.
-                </p>
-              </div>
-              <div className="pt-2 border-t border-border/60">
-                <span className="text-xs text-primary font-medium inline-flex items-center gap-1">
-                  Ready to implement <ArrowRight className="w-3 h-3" />
+            <div className="space-y-3 relative z-10">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#0a1128] text-white shadow-xs">
+                  <Sparkles className="w-3.5 h-3.5 text-blue-400" />
+                  <span>Smart Employee Workspace</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 font-medium bg-white/80 dark:bg-slate-800/80 px-3 py-1 rounded-full border border-slate-200/80 dark:border-slate-700">
+                  <Calendar className="w-3.5 h-3.5 text-blue-600" />
+                  <span>{todayFormatted}</span>
                 </span>
               </div>
-            </div>
 
-            {/* Module 2: Voice & Multilingual Tools */}
-            <div className="p-6 rounded-xl bg-background border border-border hover:border-primary/40 transition-colors flex flex-col justify-between space-y-4">
-              <div className="space-y-3">
-                <div className="w-10 h-10 rounded-lg bg-primary-light text-primary flex items-center justify-center">
-                  <Mic className="w-5 h-5" />
-                </div>
-                <h3 className="font-semibold text-foreground text-base">
-                  Voice & Urdu Localization
-                </h3>
-                <p className="text-xs text-muted leading-relaxed">
-                  Speech-to-text recording, text-to-speech audio playback via SelectionSpeaker, and full English & Urdu translation support are available across all routes.
+              <div>
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0a1128] dark:text-white tracking-tight">
+                  Welcome Back, {fullName}! 👋
+                </h1>
+                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                  Here's an overview of your employee workspace.
                 </p>
               </div>
-              <div className="pt-2 border-t border-border/60">
-                <span className="text-xs text-green-600 font-medium inline-flex items-center gap-1">
-                  <CheckCircle2 className="w-3.5 h-3.5" /> Active & Tested
-                </span>
-              </div>
-            </div>
 
-            {/* Module 3: Database & Security */}
-            <div className="p-6 rounded-xl bg-background border border-border hover:border-primary/40 transition-colors flex flex-col justify-between space-y-4">
-              <div className="space-y-3">
-                <div className="w-10 h-10 rounded-lg bg-primary-light text-primary flex items-center justify-center">
-                  <Layers className="w-5 h-5" />
+              <div className="flex flex-wrap items-center gap-3 pt-1 text-xs">
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 font-medium">
+                  <span className="text-slate-400 uppercase text-[10px] font-bold">ID:</span>
+                  <span className="font-mono font-bold text-blue-600 dark:text-blue-400">
+                    {employeeId}
+                  </span>
                 </div>
-                <h3 className="font-semibold text-foreground text-base">
-                  Database & Migrations
-                </h3>
-                <p className="text-xs text-muted leading-relaxed">
-                  PostgreSQL with Row Level Security (RLS) is configured in <code className="text-[11px] bg-surface px-1 py-0.5 rounded font-mono">supabase/migrations</code>. Run <code className="text-[11px] bg-surface px-1 py-0.5 rounded font-mono">npx supabase db push</code> to apply new tables.
-                </p>
-              </div>
-              <div className="pt-2 border-t border-border/60">
-                <span className="text-xs text-green-600 font-medium inline-flex items-center gap-1">
-                  <CheckCircle2 className="w-3.5 h-3.5" /> RLS Enforced
-                </span>
+
+                <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 font-medium">
+                  <Shield className="w-3.5 h-3.5 text-blue-600" />
+                  <span className="text-slate-700 dark:text-slate-300 font-bold">
+                    {userRole}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 font-semibold">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <span>{accountStatus} Status</span>
+                </div>
               </div>
             </div>
-          </div>
-        </section>
 
-        {/* ── Development Guidelines Note ── */}
-        <section className="p-4 rounded-lg bg-surface/70 border border-border text-xs text-muted flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-primary shrink-0" />
-            <span>
-              Tip: Highlight any text on the page with your mouse to trigger the built-in Text-to-Speech audio reader widget.
-            </span>
-          </div>
-          <span className="shrink-0 font-medium text-foreground">
-            Competition Starter Template
-          </span>
-        </section>
-      </main>
+            {/* Profile Avatar Badge */}
+            <div className="flex items-center gap-4 relative z-10 shrink-0">
+              {avatarUrl ? (
+                <img
+                  src={avatarUrl}
+                  alt={fullName}
+                  className="w-20 h-20 rounded-3xl object-cover ring-4 ring-blue-500/20 shadow-md"
+                />
+              ) : (
+                <div className="w-20 h-20 rounded-3xl bg-gradient-to-tr from-[#0a1128] via-indigo-900 to-blue-600 text-white font-extrabold text-3xl flex items-center justify-center shadow-lg">
+                  {fullName.charAt(0).toUpperCase()}
+                </div>
+              )}
+            </div>
+          </section>
+
+          {/* ── 2. Statistics Cards Row ── */}
+          <section>
+            <StatsCard
+              totalEmployees={totalEmployees}
+              activeEmployees={activeEmployees}
+              totalAdmins={totalAdmins}
+              profileStatus="Verified / Active"
+            />
+          </section>
+
+          {/* ── 3. Profile Card & Quick Access Row ── */}
+          <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-1">
+              <ProfileCard
+                fullName={fullName}
+                employeeId={employeeId}
+                email={userEmail}
+                username={username}
+                department={department}
+                role={userRole}
+                status={accountStatus}
+                avatarUrl={avatarUrl}
+                numericId={numericId}
+              />
+            </div>
+            <div className="lg:col-span-2">
+              <QuickAccessSection
+                userRole={userRole}
+                numericId={numericId}
+              />
+            </div>
+          </section>
+
+          {/* ── 4. Competition Vulnerabilities Labs ── */}
+          <section>
+            <VulnerabilityLabsCard />
+          </section>
+
+          {/* ── 5. Employee Information Table ── */}
+          <section>
+            <EmployeeTable employees={allEmployees} />
+          </section>
+
+          {/* ── 6. Recent Activity Section ── */}
+          <section>
+            <ActivitySection
+              userCreatedAt={user.created_at}
+              userLastSignIn={user.last_sign_in_at}
+            />
+          </section>
+        </main>
+      </div>
     </div>
   );
 }

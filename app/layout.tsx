@@ -63,9 +63,15 @@ export default function RootLayout({
           <Suspense fallback={<div className="flex-1" />}>
             <main className="flex-1 flex flex-col">{children}</main>
           </Suspense>
-          <Footer />
-          <ChatWidget />
-          <SelectionSpeaker />
+          <Suspense fallback={null}>
+            <Footer />
+          </Suspense>
+          <Suspense fallback={null}>
+            <ChatWidget />
+          </Suspense>
+          <Suspense fallback={null}>
+            <SelectionSpeaker />
+          </Suspense>
         </LanguageProvider>
       </body>
     </html>
