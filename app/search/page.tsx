@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { getAppSession } from "@/lib/auth/session";
 import { Sidebar } from "@/components/dashboard/Sidebar";
 import { Topbar } from "@/components/dashboard/Topbar";
 import { EmployeeTable, type EmployeeRecord } from "@/components/dashboard/EmployeeTable";
@@ -20,23 +21,17 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   await connection();
   const { q } = await searchParams;
   const rawQuery = q || "";
-  const supabase = await createClient();
+  const session = await getAppSession();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
+  if (!session) {
     redirect("/login");
   }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .single();
-
-  const userRole = profile?.role || "Employee";
+  const supabase = await createClient();
+  const userRole = session.role;
+  const fullName = session.fullName;
+  const userEmail = session.email;
+  const avatarUrl = session.avatarUrl;
 
   // Fetch all employee records with safe in-memory search fallback
   const { data: allData } = await supabase
@@ -79,10 +74,10 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
       <div className="flex-1 flex flex-col min-w-0">
         <Topbar
           title="Search Employees"
-          userName={profile?.full_name || "Employee"}
-          userEmail={user.email || ""}
+          userName={fullName}
+          userEmail={userEmail}
           userRole={userRole}
-          avatarUrl={profile?.avatar_url || null}
+          avatarUrl={avatarUrl}
         />
 
         <main className="flex-1 p-6 sm:p-8 lg:p-10 space-y-6 max-w-7xl w-full mx-auto">

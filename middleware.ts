@@ -65,6 +65,7 @@ export async function middleware(request: NextRequest) {
           logoutResp.cookies.delete(c.name);
         }
       });
+      logoutResp.cookies.delete("employee_session");
       return logoutResp;
     }
 
@@ -157,8 +158,9 @@ export async function middleware(request: NextRequest) {
       );
     }
 
-    // Logged-in users who visit /login or /register are redirected to Home
-    if (user && (pathname === "/login" || pathname === "/register")) {
+    // Logged-in users who visit /login or /register are redirected to Dashboard
+    const hasActiveSession = Boolean(user) || request.cookies.has("employee_session");
+    if (hasActiveSession && (pathname === "/login" || pathname === "/register")) {
       const dashUrl = request.nextUrl.clone();
       dashUrl.pathname = "/dashboard";
       dashUrl.search = "";

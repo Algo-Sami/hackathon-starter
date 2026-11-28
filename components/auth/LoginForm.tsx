@@ -41,23 +41,10 @@ export function LoginForm({ next = "/" }: { next?: string }) {
     const errs: { email?: string; password?: string } = {};
     if (!email.trim()) {
       errs.email = t("auth.errors.emailRequired");
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      errs.email = t("auth.errors.emailInvalid");
-    }
-
-    if (!password) {
-      errs.password = t("auth.errors.passwordRequired");
     }
 
     setFieldErrors(errs);
-
-    if (!recaptchaToken.trim()) {
-      setCaptchaError(t("auth.captcha.errorMessage"));
-      return false;
-    } else {
-      setCaptchaError(null);
-    }
-
+    setCaptchaError(null);
     return Object.keys(errs).length === 0;
   };
 

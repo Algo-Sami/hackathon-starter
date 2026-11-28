@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { headers } from "next/headers";
-import { createClient } from "@/lib/supabase/server";
+import { getAppSession } from "@/lib/auth/session";
 import { Header } from "./Header";
 
 export async function HeaderServer() {
@@ -27,10 +27,7 @@ export async function HeaderServer() {
     return null;
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const session = await getAppSession();
 
   let userInfo: {
     email: string;
@@ -38,13 +35,11 @@ export async function HeaderServer() {
     avatarUrl?: string | null;
   } | null = null;
 
-  if (user) {
+  if (session) {
     userInfo = {
-      email: user.email ?? "",
-      fullName:
-        (user.user_metadata?.full_name as string | undefined) ?? null,
-      avatarUrl:
-        (user.user_metadata?.avatar_url as string | undefined) ?? null,
+      email: session.email,
+      fullName: session.fullName,
+      avatarUrl: session.avatarUrl,
     };
   }
 

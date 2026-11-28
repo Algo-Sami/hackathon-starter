@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { getAppSession } from "@/lib/auth/session";
 import { Sidebar } from "@/components/dashboard/Sidebar";
 import { Topbar } from "@/components/dashboard/Topbar";
 import { StatsCard } from "@/components/dashboard/StatsCard";
@@ -17,69 +18,22 @@ export const metadata = {
 
 export default async function DashboardPage() {
   await connection();
-  const supabase = await createClient();
+  const session = await getAppSession();
 
-  // Verify authenticated session
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
+  if (!session) {
     redirect("/login");
   }
 
-  // 1. Fetch user profile from public.profiles
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .single();
-
-  const userEmail = user.email || "";
-  const fullName =
-    profile?.full_name || user.user_metadata?.full_name || "Employee";
-  const userRole =
-    profile?.role || user.user_metadata?.role || "Employee";
-  const avatarUrl =
-    profile?.avatar_url || user.user_metadata?.avatar_url || null;
-
-  // 2. Fetch or sync employee record from public.employees
-  let { data: myEmployee } = await supabase
-    .from("employees")
-    .select("*")
-    .or(`profile_id.eq.${user.id},email.eq.${userEmail}`)
-    .limit(1)
-    .maybeSingle();
-
-  // If no employee row exists yet for this user, insert or adopt one
-  if (!myEmployee) {
-    const generatedId = `EMP-${user.id.replace(/-/g, "").slice(0, 4).toUpperCase()}`;
-    const username = userEmail.split("@")[0].replace(/[^a-zA-Z0-9_]/g, "_") || "user";
-
-    const { data: inserted } = await supabase
-      .from("employees")
-      .insert({
-        employee_id: generatedId,
-        username: username,
-        full_name: fullName,
-        email: userEmail,
-        role: userRole,
-        department: "Operations & Systems",
-        status: "Active",
-        avatar_url: avatarUrl,
-        profile_id: user.id,
-      })
-      .select()
-      .single();
-
-    myEmployee = inserted;
-  }
-
-  const employeeId = myEmployee?.employee_id || "EMP-001";
-  const numericId = myEmployee?.id || 1;
-  const department = myEmployee?.department || "Core Organization";
-  const username = myEmployee?.username || userEmail.split("@")[0] || "employee";
-  const accountStatus = myEmployee?.status || "Active";
+  const supabase = await createClient();
+  const userEmail = session.email;
+  const fullName = session.fullName;
+  const userRole = session.role;
+  const avatarUrl = session.avatarUrl;
+  const employeeId = session.employeeId;
+  const numericId = session.numericId;
+  const department = "Operations & Systems";
+  const username = session.username;
+  const accountStatus = "Active";
 
   // 3. Fetch all employees for statistics and directory table
   const { data: allEmployeesData } = await supabase
@@ -238,8 +192,8 @@ export default async function DashboardPage() {
           {/* ── 6. Recent Activity Section ── */}
           <section>
             <ActivitySection
-              userCreatedAt={user.created_at}
-              userLastSignIn={user.last_sign_in_at}
+              userCreatedAt={session.user?.created_at || new Date().toISOString()}
+              userLastSignIn={session.user?.last_sign_in_at || new Date().toISOString()}
             />
           </section>
         </main>

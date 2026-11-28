@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { getAppSession } from "@/lib/auth/session";
 import { Sidebar } from "@/components/dashboard/Sidebar";
 import { Topbar } from "@/components/dashboard/Topbar";
 import {
@@ -27,24 +28,17 @@ export const metadata = {
 export default async function EmployeeProfilePage({ params }: ProfilePageProps) {
   await connection();
   const { id } = await params;
-  const supabase = await createClient();
+  const session = await getAppSession();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
+  if (!session) {
     redirect("/login");
   }
 
-  // Fetch current user details
-  const { data: myProfile } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .single();
-
-  const userRole = myProfile?.role || "Employee";
+  const supabase = await createClient();
+  const userRole = session.role;
+  const fullName = session.fullName;
+  const userEmail = session.email;
+  const avatarUrl = session.avatarUrl;
 
   // V4 Demonstration: Query employee profile by numeric or string ID without checking ownership
   let employeeRecord = null;
@@ -89,10 +83,10 @@ export default async function EmployeeProfilePage({ params }: ProfilePageProps) 
       <div className="flex-1 flex flex-col min-w-0">
         <Topbar
           title="Employee Profile"
-          userName={myProfile?.full_name || "Employee"}
-          userEmail={user.email || ""}
+          userName={fullName}
+          userEmail={userEmail}
           userRole={userRole}
-          avatarUrl={myProfile?.avatar_url || null}
+          avatarUrl={avatarUrl}
           employeeId={id}
         />
 

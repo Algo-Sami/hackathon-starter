@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { getAppSession } from "@/lib/auth/session";
 import { Sidebar } from "@/components/dashboard/Sidebar";
 import { Topbar } from "@/components/dashboard/Topbar";
 import {
@@ -28,25 +29,16 @@ export const metadata = {
 export default async function AdminPanelPage({ searchParams }: AdminPageProps) {
   await connection();
   const { role: urlRole } = await searchParams;
-  const supabase = await createClient();
+  const session = await getAppSession();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
+  if (!session) {
     redirect("/login");
   }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .single();
-
-  const userEmail = user.email || "";
-  const fullName = profile?.full_name || "Employee";
-  const dbRole = profile?.role || "Employee";
+  const supabase = await createClient();
+  const userEmail = session.email;
+  const fullName = session.fullName;
+  const dbRole = session.role;
 
   // V3 Privilege Escalation evaluation:
   // Legitimate admin check OR URL-supplied role parameter (for V3 demonstration)
@@ -78,7 +70,7 @@ export default async function AdminPanelPage({ searchParams }: AdminPageProps) {
           userName={fullName}
           userEmail={userEmail}
           userRole={hasAdminAccess ? "Administrator" : dbRole}
-          avatarUrl={profile?.avatar_url || null}
+          avatarUrl={session.avatarUrl}
         />
 
         <main className="flex-1 p-6 sm:p-8 lg:p-10 space-y-6 max-w-5xl w-full mx-auto">

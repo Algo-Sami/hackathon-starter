@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { getAppSession } from "@/lib/auth/session";
 import { Sidebar } from "@/components/dashboard/Sidebar";
 import { Topbar } from "@/components/dashboard/Topbar";
 import { EmployeeTable, type EmployeeRecord } from "@/components/dashboard/EmployeeTable";
@@ -12,27 +13,17 @@ export const metadata = {
 
 export default async function EmployeesPage() {
   await connection();
-  const supabase = await createClient();
+  const session = await getAppSession();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
+  if (!session) {
     redirect("/login");
   }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .single();
-
-  const userEmail = user.email || "";
-  const fullName =
-    profile?.full_name || user.user_metadata?.full_name || "Employee";
-  const userRole = profile?.role || "Employee";
-  const avatarUrl = profile?.avatar_url || null;
+  const supabase = await createClient();
+  const userEmail = session.email;
+  const fullName = session.fullName;
+  const userRole = session.role;
+  const avatarUrl = session.avatarUrl;
 
   // Fetch all employees
   const { data: allEmployeesData } = await supabase

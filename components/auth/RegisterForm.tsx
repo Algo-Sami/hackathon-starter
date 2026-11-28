@@ -68,31 +68,10 @@ export function RegisterForm() {
 
     if (!email.trim()) {
       errs.email = t("auth.errors.emailRequired");
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      errs.email = t("auth.errors.emailInvalid");
-    }
-
-    if (!password) {
-      errs.password = t("auth.errors.passwordRequired");
-    } else if (password.length < 8) {
-      errs.password = t("auth.errors.passwordMinLength");
-    }
-
-    if (!confirmPassword) {
-      errs.confirmPassword = t("auth.errors.confirmPasswordRequired");
-    } else if (password !== confirmPassword) {
-      errs.confirmPassword = t("auth.errors.passwordsDoNotMatch");
     }
 
     setFieldErrors(errs);
-
-    if (!recaptchaToken.trim()) {
-      setCaptchaError(t("auth.captcha.errorMessage"));
-      return false;
-    } else {
-      setCaptchaError(null);
-    }
-
+    setCaptchaError(null);
     return Object.keys(errs).length === 0;
   };
 
