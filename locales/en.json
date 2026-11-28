@@ -30,7 +30,11 @@
       "title": "A modern foundation for your next big idea.",
       "subtitle": "Build faster and scale with confidence using a clean, production-ready architecture designed for rapid development.",
       "getStarted": "Get started",
-      "learnMore": "Learn more"
+      "learnMore": "Learn more",
+      "signIn": "Sign in",
+      "bilingualSupport": "English & Urdu Support",
+      "securityValidation": "Row Level Security (RLS)",
+      "voiceIntegration": "Text-to-Speech & Voice"
     },
     "features": {
       "sectionTitle": "Engineered for simplicity and scale",
