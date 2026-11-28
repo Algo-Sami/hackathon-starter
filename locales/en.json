@@ -26,9 +26,14 @@
   },
   "home": {
     "hero": {
-      "badge": "Modern Starter",
-      "title": "A modern foundation for your next big idea.",
-      "subtitle": "Build faster and scale with confidence using a clean, production-ready architecture designed for rapid development.",
+      "badge": "Smart Employee Management System",
+      "title1": "Manage Your Workforce",
+      "title2": "Smarter & Faster",
+      "description": "Manage employee information, access organizational resources, explore employee profiles, and simplify workplace management through one intelligent platform.",
+      "ctaPortal": "Access Employee Portal",
+      "ctaFeatures": "Explore Features",
+      "designedFor": "Designed for Modern Organizations",
+      "tagline": "Simple. Smart. Efficient.",
       "getStarted": "Get started",
       "learnMore": "Learn more",
       "signIn": "Sign in",
@@ -37,43 +42,55 @@
       "voiceIntegration": "Text-to-Speech & Voice"
     },
     "features": {
-      "sectionTitle": "Engineered for simplicity and scale",
-      "sectionSubtitle": "Everything you need to move from prototype to production with zero unnecessary complexity.",
+      "sectionTitle": "Intelligent Features for Enterprise Scale",
+      "sectionSubtitle": "Complete workforce coordination, profile directories, role administration, and organizational resources in one unified hub.",
       "items": {
-        "fast": {
-          "title": "Fast & Lightweight",
-          "description": "Optimized for minimal bundle size and lightning-fast render performance."
+        "profiles": {
+          "title": "Employee Profiles & Directory",
+          "description": "Maintain rich employee records, departments, designations, and direct reports with instant synchronization."
         },
-        "modular": {
-          "title": "Modular Architecture",
-          "description": "Easily replace components, configurations, and copy without touching core logic."
+        "rbac": {
+          "title": "Role-Based Access Control",
+          "description": "Enforce strict organizational boundaries with granular administrative roles and object-level permissions."
         },
-        "accessible": {
-          "title": "Accessible & Clean",
-          "description": "Built with semantic HTML, high contrast, and keyboard navigation support."
+        "resources": {
+          "title": "Resource Management",
+          "description": "Track workplace equipment, software tools, team allocation, and company assets effortlessly."
+        },
+        "search": {
+          "title": "Real-Time Directory Search",
+          "description": "Find colleagues, skill sets, and organizational contacts across teams with millisecond query speeds."
+        },
+        "voice": {
+          "title": "Bilingual & Voice Accessibility",
+          "description": "Inclusive workforce accessibility with speech-to-text dictation and full English and Nastaliq Urdu support."
+        },
+        "security": {
+          "title": "Enterprise Security Audited",
+          "description": "Deterministic validation, strict session tokens, and verified database Row Level Security."
         }
       }
     },
     "howItWorks": {
-      "sectionTitle": "How it works",
-      "sectionSubtitle": "Three simple steps to take your concept from idea to production deployment.",
+      "sectionTitle": "How Employee Hub Works",
+      "sectionSubtitle": "Three seamless steps to unify your organizational operations and workforce data.",
       "step1": {
-        "title": "Define requirements",
-        "description": "Structure your data model and user flows using our standardized patterns."
+        "title": "1. Centralize Employee Records",
+        "description": "Consolidate personnel data, profile records, and departmental structures into a single verified repository."
       },
       "step2": {
-        "title": "Customize & integrate",
-        "description": "Configure theme tokens, replace placeholder copy, and wire up your backend APIs."
+        "title": "2. Define Role Boundaries",
+        "description": "Assign fine-grained access policies, manager roles, and administrative privileges across your company."
       },
       "step3": {
-        "title": "Deploy with confidence",
-        "description": "Ship production builds with automated validation and responsive client interfaces."
+        "title": "3. Streamline Workplace Operations",
+        "description": "Enable staff self-service, instant colleague lookup, resource allocation, and real-time announcements."
       }
     },
     "cta": {
-      "title": "Ready to build your next product?",
-      "subtitle": "Get started today with our reusable starter template and accelerate your product roadmap.",
-      "button": "Get started"
+      "title": "Ready to Transform Your Workplace?",
+      "subtitle": "Join modern organizations using Employee Hub to simplify personnel administration and empower their teams.",
+      "button": "Access Employee Portal"
     }
   },
   "about": {

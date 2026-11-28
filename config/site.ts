@@ -11,10 +11,10 @@ export interface SiteConfig {
 }
 
 export const siteConfig: SiteConfig = {
-  name: "Competition AI Platform",
-  tagline: "High-Performance Full-Stack Competition Starter",
+  name: "EMPLOYEE HUB",
+  tagline: "EMPLOYEE MANAGEMENT SYSTEM",
   description:
-    "A full-stack, accessible application with Next.js App Router, Supabase Auth, English-to-Urdu bilingual support, Text-to-Speech, and Speech-to-Text capabilities.",
+    "Manage employee information, access organizational resources, explore employee profiles, and simplify workplace management through one intelligent platform.",
   url: "https://hackathon-starter-kappa.vercel.app",
   navItems: [
     { key: "nav.home", href: "/#home", label: "Home" },
