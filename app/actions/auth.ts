@@ -129,6 +129,9 @@ export async function registerAction(
     if (msg.includes("fetch failed") || msg.includes("network")) {
       return { success: false, errorKey: "auth.errors.networkError" };
     }
+    if (msg.includes("rate limit") || msg.includes("over_email_send_rate_limit")) {
+      return { success: false, errorKey: "auth.errors.rateLimitExceeded" };
+    }
     return { success: false, errorKey: "auth.errors.genericError" };
   }
 

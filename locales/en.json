@@ -288,6 +288,7 @@
       "networkError": "A network connection error occurred. Please try again.",
       "googleCancelled": "Google sign-in was cancelled or encountered an error. Please try again.",
       "genericError": "Something went wrong. Please try again later.",
+      "rateLimitExceeded": "Email verification rate limit exceeded (maximum 3 emails/hour on free tier). Please use 'Continue with Google' or try again shortly.",
       "captchaRequired": "Please complete the CAPTCHA.",
       "captchaFailed": "CAPTCHA verification failed. Please try again."
     }
