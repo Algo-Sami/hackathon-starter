@@ -106,23 +106,6 @@ export default async function EmployeeProfilePage({ params }: ProfilePageProps) 
             <span>Back to Dashboard</span>
           </Link>
 
-          {/* V4 IDOR Demonstration Notice Pill */}
-          <div className="p-4 rounded-2xl bg-blue-50/80 dark:bg-slate-900 border border-blue-200/80 dark:border-blue-900 flex items-center justify-between text-xs text-blue-900 dark:text-blue-200">
-            <div className="flex items-center gap-2.5">
-              <BadgeAlert className="w-4 h-4 text-blue-600 shrink-0" />
-              <span>
-                <strong>Competition Lab [V4 • IDOR]:</strong> Profile record retrieved directly by parameter ID{" "}
-                <code className="font-mono bg-blue-100 dark:bg-blue-950 px-1.5 py-0.5 rounded text-blue-800 dark:text-blue-300 font-bold">
-                  {id}
-                </code>
-                . IDOR test marker: <span className="font-mono font-bold">[IDOR-V4-PROFILE-ACCESS-GRANTED]</span>.
-              </span>
-            </div>
-            <span className="hidden sm:inline-block font-mono text-[10px] bg-white dark:bg-slate-800 px-2 py-0.5 rounded text-slate-500 border border-slate-200 dark:border-slate-700">
-              ID: {id}
-            </span>
-          </div>
-
           {/* Profile Card View */}
           <div className="p-8 sm:p-10 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-[0_12px_35px_rgba(0,0,0,0.05)] space-y-8">
             {/* Header info */}
@@ -210,15 +193,9 @@ export default async function EmployeeProfilePage({ params }: ProfilePageProps) 
             <div className="pt-4 flex flex-wrap items-center gap-3">
               <Link
                 href="/employees"
-                className="px-4 py-2.5 rounded-xl text-xs font-bold text-[#0a1128] dark:text-white bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+                className="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[#0a1128] hover:bg-slate-900 transition-colors shadow-xs"
               >
                 Browse All Employees
-              </Link>
-              <Link
-                href={`/profile/${parseInt(String(id), 10) === 2 ? 3 : 2}`}
-                className="px-4 py-2.5 rounded-xl text-xs font-bold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/80 hover:bg-blue-100 transition-colors"
-              >
-                Test IDOR with Profile #{parseInt(String(id), 10) === 2 ? 3 : 2} →
               </Link>
             </div>
           </div>

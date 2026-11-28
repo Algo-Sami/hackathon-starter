@@ -12,7 +12,6 @@ import {
   LogOut,
   Sparkles,
   ChevronRight,
-  FlaskConical,
 } from "lucide-react";
 import { logoutAction } from "@/app/actions/auth";
 
@@ -63,13 +62,6 @@ export function Sidebar({ userRole = "Employee", employeeId = "1" }: SidebarProp
           },
         ]
       : []),
-    {
-      name: "Security Labs (V1-V5)",
-      href: "/quick-login",
-      icon: FlaskConical,
-      active: pathname === "/quick-login",
-      badge: "V1-V5",
-    },
   ];
 
   return (

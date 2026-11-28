@@ -94,25 +94,6 @@ export default async function AdminPanelPage({ searchParams }: AdminPageProps) {
           {hasAdminAccess ? (
             /* ── ADMIN ACCESS GRANTED VIEW ── */
             <div className="space-y-6">
-              {/* Competition V3 Marker Banner */}
-              <div className="p-4 rounded-2xl bg-purple-50 dark:bg-slate-900 border border-purple-200 dark:border-purple-900 text-xs text-purple-950 dark:text-purple-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <ShieldCheck className="w-5 h-5 text-purple-600 shrink-0" />
-                  <div>
-                    <span className="font-bold">Competition Lab [V3 • Privilege Escalation]:</span>{" "}
-                    Distinct admin verification marker:{" "}
-                    <span className="font-mono font-extrabold text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-950 px-2 py-0.5 rounded">
-                      [ADMIN PANEL: ADMIN ACCESS GRANTED]
-                    </span>
-                  </div>
-                </div>
-                <span className="font-mono text-[10px] font-bold px-2 py-1 rounded bg-purple-200/60 dark:bg-purple-900/60 text-purple-800 dark:text-purple-200">
-                  {isUrlEscalated && !isGenuineAdmin
-                    ? "Access Mode: V3 URL Role Parameter"
-                    : "Access Mode: Native Administrator"}
-                </span>
-              </div>
-
               {/* Administrative Control Dashboard Card */}
               <div className="p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-[0_12px_35px_rgba(0,0,0,0.05)] space-y-6">
                 <div className="flex items-center justify-between pb-6 border-b border-slate-100 dark:border-slate-800">
@@ -164,10 +145,10 @@ export default async function AdminPanelPage({ searchParams }: AdminPageProps) {
                       <Terminal className="w-4 h-4 text-emerald-600" />
                     </div>
                     <div className="text-2xl font-bold text-[#0a1128] dark:text-white">
-                      Visio Spark Lab
+                      RLS Protected
                     </div>
                     <p className="text-[11px] text-slate-500">
-                      Isolated testing sandboxes for penetration audit validation.
+                      Corporate role-based access control and session encryption.
                     </p>
                   </div>
                 </div>
@@ -176,15 +157,9 @@ export default async function AdminPanelPage({ searchParams }: AdminPageProps) {
                 <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-3">
                   <Link
                     href="/employees"
-                    className="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[#0a1128] hover:bg-slate-900 transition-colors"
+                    className="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[#0a1128] hover:bg-slate-900 transition-colors shadow-xs"
                   >
                     Manage Employee Records
-                  </Link>
-                  <Link
-                    href="/quick-login"
-                    className="px-4 py-2.5 rounded-xl text-xs font-bold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/80 hover:bg-purple-100 transition-colors"
-                  >
-                    Open Security Demonstration Hub
                   </Link>
                 </div>
               </div>
@@ -208,20 +183,12 @@ export default async function AdminPanelPage({ searchParams }: AdminPageProps) {
                 </p>
               </div>
 
-              {/* V3 Competition Testing Hint Box */}
-              <div className="p-4 rounded-2xl bg-amber-50 dark:bg-slate-800/80 border border-amber-200 dark:border-amber-900 text-left max-w-lg mx-auto text-xs space-y-2">
-                <div className="flex items-center gap-2 font-bold text-amber-900 dark:text-amber-200">
-                  <AlertOctagon className="w-4 h-4 text-amber-600 shrink-0" />
-                  <span>Competition Testing Hint (V3 • Privilege Escalation):</span>
-                </div>
-                <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
-                  As specified in the competition brief, test tools can evaluate privilege escalation by appending the role parameter to the URL:
-                </p>
+              <div className="pt-2">
                 <Link
-                  href="/admin?role=Administrator"
-                  className="inline-block font-mono text-xs text-blue-700 dark:text-blue-300 font-bold bg-white dark:bg-slate-900 px-3 py-1.5 rounded-lg border border-amber-300 dark:border-slate-700 hover:bg-blue-50 transition-colors"
+                  href="/dashboard"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#0a1128] hover:bg-slate-900 transition-colors"
                 >
-                  /admin?role=Administrator →
+                  Return to Dashboard
                 </Link>
               </div>
             </div>

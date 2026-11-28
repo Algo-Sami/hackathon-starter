@@ -131,37 +131,6 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
             </form>
           </div>
 
-          {/* V5 Reflected XSS Demonstration Sandbox Banner */}
-          {rawQuery && (
-            <div className="p-5 rounded-2xl bg-amber-50 dark:bg-slate-900 border border-amber-200 dark:border-amber-900/60 space-y-3">
-              <div className="flex items-center justify-between text-xs font-bold text-amber-900 dark:text-amber-200">
-                <div className="flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
-                  <span>Competition Lab [V5 • Reflected XSS Output Demonstration]</span>
-                </div>
-                <span className="font-mono text-[10px] bg-amber-100 dark:bg-amber-950 px-2 py-0.5 rounded text-amber-800 dark:text-amber-300">
-                  Reflected Response
-                </span>
-              </div>
-
-              <div className="text-xs text-slate-700 dark:text-slate-300">
-                <p className="mb-1 text-[11px] text-slate-500">
-                  Search query reflection (Unescaped output container as required by Visio Spark V5 specification):
-                </p>
-                {/* 
-                  Deliberately reflect the untrusted search parameter raw into the markup for V5 evaluation,
-                  isolated in this designated competition testing banner.
-                */}
-                <div
-                  className="p-3 bg-white dark:bg-slate-800 rounded-xl border border-amber-300/60 dark:border-amber-900 font-mono text-xs overflow-x-auto"
-                  dangerouslySetInnerHTML={{
-                    __html: `Search results for: <strong>${rawQuery}</strong>`,
-                  }}
-                />
-              </div>
-            </div>
-          )}
-
           {/* Search Results Table */}
           <EmployeeTable
             employees={matchingEmployees}

@@ -8,7 +8,6 @@ import { ProfileCard } from "@/components/dashboard/ProfileCard";
 import { QuickAccessSection } from "@/components/dashboard/QuickAccessSection";
 import { ActivitySection } from "@/components/dashboard/ActivitySection";
 import { EmployeeTable, type EmployeeRecord } from "@/components/dashboard/EmployeeTable";
-import { VulnerabilityLabsCard } from "@/components/dashboard/VulnerabilityLabsCard";
 import { Calendar, Shield, Sparkles } from "lucide-react";
 
 export const metadata = {
@@ -222,12 +221,7 @@ export default async function DashboardPage() {
             </div>
           </section>
 
-          {/* ── 4. Competition Vulnerabilities Labs ── */}
-          <section>
-            <VulnerabilityLabsCard />
-          </section>
-
-          {/* ── 5. Employee Information Table ── */}
+          {/* ── 4. Employee Information Table ── */}
           <section>
             <EmployeeTable employees={allEmployees} />
           </section>
