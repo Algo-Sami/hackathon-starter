@@ -84,8 +84,31 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(new URL("/login", request.url));
     }
 
-    // Logged-in users who visit /login or /register are redirected to Dashboard
-    const hasActiveSession = Boolean(user) || request.cookies.has("employee_session");
+    // Check for active session, purging suspect or SQL-injected session tokens
+    const sessionCookie = request.cookies.get("employee_session")?.value;
+    let isSuspect = false;
+    if (sessionCookie) {
+      try {
+        const decoded = decodeURIComponent(sessionCookie);
+        if (
+          decoded.includes("'") ||
+          decoded.includes("--") ||
+          decoded.includes(";") ||
+          decoded.toLowerCase().includes("or '1'='1") ||
+          decoded.toLowerCase().includes("or 1=1")
+        ) {
+          isSuspect = true;
+        }
+      } catch {
+        isSuspect = true;
+      }
+    }
+
+    if (isSuspect) {
+      response.cookies.delete("employee_session");
+    }
+
+    const hasActiveSession = Boolean(user) || (request.cookies.has("employee_session") && !isSuspect);
     if (hasActiveSession && (pathname === "/login" || pathname === "/register")) {
       const dashUrl = request.nextUrl.clone();
       dashUrl.pathname = "/dashboard";

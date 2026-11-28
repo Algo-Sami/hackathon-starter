@@ -169,18 +169,54 @@ export async function loginAction(
 export async function registerAction(
   formData: FormData
 ): Promise<AuthActionResult> {
-  const fullName = (formData.get("fullName") as string)?.trim() || "Employee";
+  const fullName = (formData.get("fullName") as string)?.trim() || "";
   const role = (formData.get("role") as string)?.trim() || "Participant";
   const email = (formData.get("email") as string)?.trim() || "";
   const password = (formData.get("password") as string) || "";
+  const confirmPassword = (formData.get("confirmPassword") as string) || "";
 
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (!fullName || fullName.length < 2) {
+    return { success: false, errorKey: "auth.errors.nameRequired" };
+  }
+
+  // Reject malicious input, SQL injection strings, or suspicious characters in full name
+  const isMaliciousName =
+    fullName.includes("'") ||
+    fullName.includes("--") ||
+    fullName.includes(";") ||
+    fullName.includes("<") ||
+    fullName.includes(">") ||
+    fullName.toLowerCase().includes("or '1'='1") ||
+    fullName.toLowerCase().includes("or 1=1") ||
+    !/^[a-zA-Z\s.-]+$/.test(fullName);
+
+  if (isMaliciousName) {
+    return { success: false, errorKey: "auth.errors.nameInvalid" };
+  }
+
+  if (
+    !email ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+    email.includes("'") ||
+    email.includes("--") ||
+    email.includes(";")
+  ) {
     return { success: false, errorKey: "auth.errors.emailInvalid" };
   }
 
   if (!password || password.length < 8) {
     return { success: false, errorKey: "auth.errors.passwordMinLength" };
   }
+
+  if (confirmPassword && password !== confirmPassword) {
+    return { success: false, errorKey: "auth.errors.passwordsDoNotMatch" };
+  }
+
+  // Enforce secure default role: registrations cannot self-elevate to Administrator
+  const safeRole =
+    role.toLowerCase() === "admin" || role.toLowerCase() === "administrator"
+      ? "Participant"
+      : role;
 
   const supabase = await createClient();
 
@@ -192,7 +228,7 @@ export async function registerAction(
       options: {
         data: {
           full_name: fullName,
-          role: role,
+          role: safeRole,
         },
       },
     });
@@ -204,7 +240,7 @@ export async function registerAction(
     // Supabase rate limit or error - fall through to instant session
   }
 
-  // Seamlessly create employee session
+  // Seamlessly create employee session with sanitized username
   const cookieStore = await cookies();
   const cleanUser =
     email.split("@")[0].replace(/[^a-zA-Z0-9_]/g, "_") || "user";
@@ -217,7 +253,7 @@ export async function registerAction(
       username: cleanUser,
       full_name: fullName,
       email: email,
-      role: role,
+      role: safeRole,
       department: "Corporate Operations",
       status: "Active",
     });
@@ -234,7 +270,7 @@ export async function registerAction(
         username: cleanUser,
         full_name: fullName,
         email: email,
-        role: role,
+        role: safeRole,
       })
     ),
     { path: "/", httpOnly: true, sameSite: "lax", maxAge: 86400 }

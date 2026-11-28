@@ -61,11 +61,42 @@ export async function getAppSession(): Promise<AppSession | null> {
     };
   }
 
-  // 2. Check Demo / Vulnerability Session Cookie
+  // 2. Check Demo / Session Cookie
   const demoCookie = cookieStore.get("employee_session")?.value;
   if (demoCookie) {
     try {
-      const demoUser = JSON.parse(decodeURIComponent(demoCookie));
+      const decoded = decodeURIComponent(demoCookie);
+
+      // Remediation: Reject and purge corrupted, malicious, or SQL-injected session cookies
+      const isSuspect =
+        decoded.includes("'") ||
+        decoded.includes("--") ||
+        decoded.includes(";") ||
+        decoded.toLowerCase().includes("or '1'='1") ||
+        decoded.toLowerCase().includes("or 1=1");
+
+      if (isSuspect) {
+        cookieStore.delete("employee_session");
+        return null;
+      }
+
+      const demoUser = JSON.parse(decoded);
+      const rawName = String(demoUser.full_name || "");
+      const rawUser = String(demoUser.username || "");
+      const rawEmail = String(demoUser.email || "");
+
+      if (
+        rawName.includes("'") ||
+        rawName.includes("--") ||
+        rawUser.includes("'") ||
+        rawUser.includes("--") ||
+        rawEmail.includes("'") ||
+        rawEmail.includes("--")
+      ) {
+        cookieStore.delete("employee_session");
+        return null;
+      }
+
       return {
         isAuthenticated: true,
         user: null,
@@ -78,7 +109,8 @@ export async function getAppSession(): Promise<AppSession | null> {
         username: demoUser.username || "admin",
       };
     } catch {
-      // ignore
+      cookieStore.delete("employee_session");
+      return null;
     }
   }
 

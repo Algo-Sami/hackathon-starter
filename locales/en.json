@@ -277,6 +277,7 @@
     },
     "errors": {
       "nameRequired": "Please enter your full name.",
+      "nameInvalid": "Full name contains invalid characters. Only letters, spaces, and hyphens are allowed.",
       "emailRequired": "Please enter your email address.",
       "emailInvalid": "Please enter a valid email address.",
       "passwordRequired": "Please enter a password.",

@@ -15,7 +15,6 @@ const ROLE_OPTIONS = [
   "Participant",
   "Organizer",
   "Judge",
-  "Admin",
   "Developer",
 ];
 
@@ -64,10 +63,35 @@ export function RegisterForm() {
 
     if (!fullName.trim()) {
       errs.fullName = t("auth.errors.nameRequired");
+    } else if (
+      fullName.includes("'") ||
+      fullName.includes("--") ||
+      fullName.includes(";") ||
+      !/^[a-zA-Z\s.-]+$/.test(fullName)
+    ) {
+      errs.fullName = t("auth.errors.nameInvalid");
     }
 
     if (!email.trim()) {
       errs.email = t("auth.errors.emailRequired");
+    } else if (
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+      email.includes("'") ||
+      email.includes("--")
+    ) {
+      errs.email = t("auth.errors.emailInvalid");
+    }
+
+    if (!password) {
+      errs.password = t("auth.errors.passwordRequired");
+    } else if (password.length < 8) {
+      errs.password = t("auth.errors.passwordMinLength");
+    }
+
+    if (!confirmPassword) {
+      errs.confirmPassword = t("auth.errors.confirmPasswordRequired");
+    } else if (password !== confirmPassword) {
+      errs.confirmPassword = t("auth.errors.passwordsDoNotMatch");
     }
 
     setFieldErrors(errs);
