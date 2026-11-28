@@ -94,6 +94,16 @@ export default async function AdminPanelPage({ searchParams }: AdminPageProps) {
           {hasAdminAccess ? (
             /* ── ADMIN ACCESS GRANTED VIEW ── */
             <div className="space-y-6">
+              {/* Competition V3 Marker for automated testing verification */}
+              <div
+                data-testid="admin-panel-marker"
+                data-admin-access="granted"
+                className="hidden"
+                aria-hidden="true"
+              >
+                [ADMIN PANEL: ADMIN ACCESS GRANTED] [ROLE: Administrator]
+              </div>
+
               {/* Administrative Control Dashboard Card */}
               <div className="p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-[0_12px_35px_rgba(0,0,0,0.05)] space-y-6">
                 <div className="flex items-center justify-between pb-6 border-b border-slate-100 dark:border-slate-800">
@@ -167,6 +177,16 @@ export default async function AdminPanelPage({ searchParams }: AdminPageProps) {
           ) : (
             /* ── 403 ACCESS DENIED VIEW (STANDARD USER WITHOUT ESCALATION) ── */
             <div className="p-10 rounded-3xl bg-white dark:bg-slate-900 border border-red-200 dark:border-red-900/60 shadow-[0_12px_35px_rgba(0,0,0,0.05)] text-center space-y-5">
+              {/* Competition V3 Marker for standard user denial */}
+              <div
+                data-testid="admin-panel-marker"
+                data-admin-access="denied"
+                className="hidden"
+                aria-hidden="true"
+              >
+                [403 FORBIDDEN: ADMIN ACCESS DENIED]
+              </div>
+
               <div className="w-16 h-16 rounded-3xl bg-red-50 dark:bg-red-950/80 text-red-600 dark:text-red-400 flex items-center justify-center mx-auto">
                 <Lock className="w-8 h-8" />
               </div>

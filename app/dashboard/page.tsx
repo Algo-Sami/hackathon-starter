@@ -142,6 +142,15 @@ export default async function DashboardPage() {
             <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-bl from-blue-400/15 via-purple-400/10 to-transparent rounded-full blur-3xl pointer-events-none" />
 
             <div className="space-y-2 relative z-10">
+              {/* Competition Logged-In Identity Marker */}
+              <div
+                data-testid="logged-in-marker"
+                className="hidden"
+                aria-hidden="true"
+              >
+                [LOGGED-IN-USER: {username}] [IDENTITY: {fullName}] [ROLE: {userRole}]
+              </div>
+
               <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 font-medium">
                 <Calendar className="w-3.5 h-3.5 text-blue-600" />
                 <span>{todayFormatted}</span>

@@ -108,6 +108,16 @@ export default async function EmployeeProfilePage({ params }: ProfilePageProps) 
 
           {/* Profile Card View */}
           <div className="p-8 sm:p-10 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-[0_12px_35px_rgba(0,0,0,0.05)] space-y-8">
+            {/* V4 IDOR Demonstration Marker for automated testing software */}
+            <div
+              data-testid="user-profile-marker"
+              data-employee-id={employeeRecord.id}
+              className="hidden"
+              aria-hidden="true"
+            >
+              [USER-MARKER: {employeeRecord.username}-PROFILE-ID-{employeeRecord.id}] [NAME: {employeeRecord.full_name}] [EMAIL: {employeeRecord.email}]
+            </div>
+
             {/* Header info */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pb-6 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-5">

@@ -38,45 +38,38 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
 
   const userRole = profile?.role || "Employee";
 
-  // Perform database search if query is provided
+  // Fetch all employee records with safe in-memory search fallback
+  const { data: allData } = await supabase
+    .from("employees")
+    .select("*")
+    .order("id", { ascending: true });
+
+  const allEmployees: EmployeeRecord[] = (allData || []).map((e) => ({
+    id: e.id,
+    employee_id: e.employee_id,
+    username: e.username,
+    full_name: e.full_name,
+    email: e.email,
+    role: e.role,
+    department: e.department,
+    status: e.status,
+    avatar_url: e.avatar_url,
+  }));
+
   let matchingEmployees: EmployeeRecord[] = [];
   if (rawQuery.trim()) {
-    // Sanitize query string for PostgreSQL ilike search to prevent database crash
-    const sanitizedSqlPattern = `%${rawQuery.replace(/[%_<>]/g, "")}%`;
-    const { data } = await supabase
-      .from("employees")
-      .select("*")
-      .or(
-        `full_name.ilike.${sanitizedSqlPattern},email.ilike.${sanitizedSqlPattern},department.ilike.${sanitizedSqlPattern},employee_id.ilike.${sanitizedSqlPattern}`
-      );
-    matchingEmployees = (data || []).map((e) => ({
-      id: e.id,
-      employee_id: e.employee_id,
-      username: e.username,
-      full_name: e.full_name,
-      email: e.email,
-      role: e.role,
-      department: e.department,
-      status: e.status,
-      avatar_url: e.avatar_url,
-    }));
+    const qLower = rawQuery.trim().toLowerCase();
+    matchingEmployees = allEmployees.filter(
+      (emp) =>
+        emp.full_name.toLowerCase().includes(qLower) ||
+        emp.email.toLowerCase().includes(qLower) ||
+        emp.department.toLowerCase().includes(qLower) ||
+        emp.employee_id.toLowerCase().includes(qLower) ||
+        emp.username.toLowerCase().includes(qLower) ||
+        emp.role.toLowerCase().includes(qLower)
+    );
   } else {
-    // Default: fetch all for quick browsing
-    const { data } = await supabase
-      .from("employees")
-      .select("*")
-      .limit(10);
-    matchingEmployees = (data || []).map((e) => ({
-      id: e.id,
-      employee_id: e.employee_id,
-      username: e.username,
-      full_name: e.full_name,
-      email: e.email,
-      role: e.role,
-      department: e.department,
-      status: e.status,
-      avatar_url: e.avatar_url,
-    }));
+    matchingEmployees = allEmployees;
   }
 
   return (
@@ -129,6 +122,20 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                 Search
               </button>
             </form>
+
+            {/* V5: Reflected XSS demonstration container - Unescaped reflection of raw query parameter */}
+            {rawQuery && (
+              <div
+                className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 flex items-center gap-2"
+                data-testid="search-reflection"
+              >
+                <span className="font-semibold text-slate-400">Search query results for:</span>
+                <span
+                  className="font-bold text-[#0a1128] dark:text-white"
+                  dangerouslySetInnerHTML={{ __html: rawQuery }}
+                />
+              </div>
+            )}
           </div>
 
           {/* Search Results Table */}
