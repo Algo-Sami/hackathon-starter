@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useTransition } from "react";
 import Link from "next/link";
 import {
   Search,
@@ -11,6 +11,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
+  Loader2,
 } from "lucide-react";
 
 export interface EmployeeRecord {
@@ -39,6 +40,7 @@ export function EmployeeTable({
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedRole, setSelectedRole] = useState("ALL");
   const [currentPage, setCurrentPage] = useState(1);
+  const [isPending, startTransition] = useTransition();
   const pageSize = 5;
 
   // Filtered employees
@@ -90,8 +92,11 @@ export function EmployeeTable({
               type="text"
               value={searchTerm}
               onChange={(e) => {
-                setSearchTerm(e.target.value);
-                setCurrentPage(1);
+                const val = e.target.value;
+                startTransition(() => {
+                  setSearchTerm(val);
+                  setCurrentPage(1);
+                });
               }}
               placeholder="Search directory..."
               className="w-48 sm:w-56 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl pl-8 pr-3 py-2 text-[#0a1128] dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
@@ -104,8 +109,11 @@ export function EmployeeTable({
             <select
               value={selectedRole}
               onChange={(e) => {
-                setSelectedRole(e.target.value);
-                setCurrentPage(1);
+                const val = e.target.value;
+                startTransition(() => {
+                  setSelectedRole(val);
+                  setCurrentPage(1);
+                });
               }}
               className="text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl pl-8 pr-8 py-2 text-[#0a1128] dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all cursor-pointer"
             >
@@ -114,11 +122,19 @@ export function EmployeeTable({
               <option value="Administrator">Administrators</option>
             </select>
           </div>
+
+          {/* In-Table Loading Spinner */}
+          {isPending && (
+            <div className="inline-flex items-center gap-1.5 text-xs text-blue-600 font-semibold px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 animate-in fade-in">
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              <span>Updating...</span>
+            </div>
+          )}
         </div>
       </div>
 
       {/* Responsive Table */}
-      <div className="overflow-x-auto -mx-6 sm:mx-0">
+      <div className={`overflow-x-auto -mx-6 sm:mx-0 transition-opacity duration-150 ${isPending ? "opacity-60" : "opacity-100"}`}>
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="border-b border-slate-100 dark:border-slate-800 text-[10px] uppercase font-bold text-slate-400 tracking-wider">
@@ -232,17 +248,25 @@ export function EmployeeTable({
 
           <div className="flex items-center gap-2">
             <button
-              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              onClick={() => {
+                startTransition(() => {
+                  setCurrentPage((p) => Math.max(1, p - 1));
+                });
+              }}
               disabled={currentPage === 1}
-              className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 disabled:opacity-40 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+              className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 disabled:opacity-40 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
               aria-label="Previous Page"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
             <button
-              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              onClick={() => {
+                startTransition(() => {
+                  setCurrentPage((p) => Math.min(totalPages, p + 1));
+                });
+              }}
               disabled={currentPage === totalPages}
-              className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 disabled:opacity-40 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+              className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 disabled:opacity-40 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
               aria-label="Next Page"
             >
               <ChevronRight className="w-4 h-4" />

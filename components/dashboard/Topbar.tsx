@@ -41,6 +41,9 @@ export function Topbar({
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("app:start-loading"));
+    }
     if (searchQuery.trim()) {
       router.push(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
     } else {
@@ -78,15 +81,6 @@ export function Topbar({
         <div className="hidden md:block">
           <LanguageSwitcher size="sm" />
         </div>
-
-        {/* Public Landing Link */}
-        <Link
-          href="/"
-          className="text-xs text-slate-500 hover:text-[#0a1128] dark:hover:text-white hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-        >
-          <span>Landing Page</span>
-          <ExternalLink className="w-3 h-3" />
-        </Link>
 
         {/* Notification Bell */}
         <div className="relative">

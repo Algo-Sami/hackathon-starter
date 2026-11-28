@@ -8,6 +8,7 @@ import { HeaderServer } from "@/components/layout/HeaderServer";
 import { Footer } from "@/components/layout/Footer";
 import { ChatWidget } from "@/components/ai/ChatWidget";
 import { SelectionSpeaker } from "@/components/voice/SelectionSpeaker";
+import { NavigationLoader } from "@/components/ui/NavigationLoader";
 import "./globals.css";
 
 const notoNastaliqUrdu = Noto_Nastaliq_Urdu({
@@ -71,6 +72,9 @@ export default function RootLayout({
           </Suspense>
           <Suspense fallback={null}>
             <SelectionSpeaker />
+          </Suspense>
+          <Suspense fallback={null}>
+            <NavigationLoader />
           </Suspense>
         </LanguageProvider>
       </body>

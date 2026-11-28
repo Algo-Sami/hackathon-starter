@@ -136,19 +136,6 @@ export function Sidebar({ userRole = "Employee", employeeId = "1" }: SidebarProp
             </Link>
           );
         })}
-
-        {/* Competition Tag Banner */}
-        <div className="pt-6">
-          <div className="p-3.5 rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-50/40 dark:from-slate-800/60 dark:to-slate-800/30 border border-blue-100 dark:border-slate-700/60 text-xs">
-            <div className="flex items-center gap-2 text-blue-800 dark:text-blue-300 font-bold text-[11px] mb-1">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Visio Spark 2026</span>
-            </div>
-            <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
-              Employee Hub Portal with verified RLS & intentional competition demonstration labs.
-            </p>
-          </div>
-        </div>
       </div>
 
       {/* Footer Navigation: Settings & Logout */}

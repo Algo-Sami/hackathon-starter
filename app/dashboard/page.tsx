@@ -142,46 +142,34 @@ export default async function DashboardPage() {
             {/* Ambient Background Accents */}
             <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-bl from-blue-400/15 via-purple-400/10 to-transparent rounded-full blur-3xl pointer-events-none" />
 
-            <div className="space-y-3 relative z-10">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#0a1128] text-white shadow-xs">
-                  <Sparkles className="w-3.5 h-3.5 text-blue-400" />
-                  <span>Smart Employee Workspace</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 font-medium bg-white/80 dark:bg-slate-800/80 px-3 py-1 rounded-full border border-slate-200/80 dark:border-slate-700">
-                  <Calendar className="w-3.5 h-3.5 text-blue-600" />
-                  <span>{todayFormatted}</span>
-                </span>
-              </div>
+            <div className="space-y-2 relative z-10">
+              <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 font-medium">
+                <Calendar className="w-3.5 h-3.5 text-blue-600" />
+                <span>{todayFormatted}</span>
+              </span>
 
               <div>
                 <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0a1128] dark:text-white tracking-tight">
                   Welcome Back, {fullName}! 👋
                 </h1>
-                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
                   Here's an overview of your employee workspace.
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 pt-1 text-xs">
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 font-medium">
-                  <span className="text-slate-400 uppercase text-[10px] font-bold">ID:</span>
-                  <span className="font-mono font-bold text-blue-600 dark:text-blue-400">
-                    {employeeId}
-                  </span>
-                </div>
+              <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
+                <span className="font-mono text-xs font-bold text-blue-600 dark:text-blue-400 bg-white dark:bg-slate-800 px-3 py-1 rounded-xl border border-slate-200/80 dark:border-slate-700">
+                  {employeeId}
+                </span>
 
-                <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 font-medium">
-                  <Shield className="w-3.5 h-3.5 text-blue-600" />
-                  <span className="text-slate-700 dark:text-slate-300 font-bold">
-                    {userRole}
-                  </span>
-                </div>
+                <span className="text-xs font-semibold px-3 py-1 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300 border border-blue-200/60 dark:border-blue-900/40">
+                  {userRole}
+                </span>
 
-                <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 font-semibold">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>{accountStatus} Status</span>
-                </div>
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200/60">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                  <span>{accountStatus}</span>
+                </span>
               </div>
             </div>
 
