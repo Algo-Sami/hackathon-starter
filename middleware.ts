@@ -43,6 +43,17 @@ export async function middleware(request: NextRequest) {
     } = await supabase.auth.getUser();
 
     const pathname = request.nextUrl.pathname;
+
+    // Rescue OAuth redirect if code arrived outside of /auth/callback
+    if (
+      pathname !== "/auth/callback" &&
+      request.nextUrl.searchParams.has("code")
+    ) {
+      const callbackUrl = request.nextUrl.clone();
+      callbackUrl.pathname = "/auth/callback";
+      return NextResponse.redirect(callbackUrl);
+    }
+
     // Logged-in users who visit /login or /register are redirected to Home
     if (user && (pathname === "/login" || pathname === "/register")) {
       const dashUrl = request.nextUrl.clone();
